@@ -21,7 +21,7 @@ import (
 
 // AppVersion is recorded in backup manifests. Release builds set it with
 // -ldflags "-X main.AppVersion=1.2.3".
-var AppVersion = "0.1.0"
+var AppVersion = "0.1.1"
 
 // App is the Wails-bound facade. Each method mirrors frontend/src/lib/backend/types.ts
 // (Backend) one-to-one; the work happens in internal/service.
