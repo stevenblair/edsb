@@ -93,11 +93,26 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install the Wails CLI
         run: go install github.com/wailsapp/wails/v2/cmd/wails@${{ env.WAILS_VERSION }}
+      # The version is written in three places: wails.json (the exe's file properties), app.go (what
+      # the app reports when not built from a tag) and frontend/package.json. They must agree, and a
+      # release tag must match them.
       - name: Version
         id: version
         shell: bash
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"; else v="0.0.0-dev+${GITHUB_SHA::7}"; fi
+          wails=$(node -p "require('./wails.json').info.productVersion")
+          npmv=$(node -p "require('./frontend/package.json').version")
+          gov=$(sed -n 's/^var AppVersion = "\(.*\)"$/\1/p' app.go)
+          echo "wails.json=$wails frontend/package.json=$npmv app.go=$gov"
+          if [[ "$wails" != "$npmv" || "$wails" != "$gov" ]]; then
+            echo "::error::The version differs between wails.json, frontend/package.json and app.go"; exit 1
+          fi
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            v="${GITHUB_REF#refs/tags/v}"
+            if [[ "$v" != "$wails" ]]; then echo "::error::Tag v$v does not match version $wails"; exit 1; fi
+          else
+            v="0.0.0-dev+${GITHUB_SHA::7}"
+          fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
       # -skipembedcreate: harmless here; older Wails CLIs' embed check crashed on Go 1.27+ (see scripts/build.ps1).
       - name: Build

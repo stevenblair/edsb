@@ -63,9 +63,14 @@ redistributed here. They look in `reference/` (git-ignored) and skip when the fi
 
 Continuous integration (`.github/workflows/ci.yml`) runs the checks above on every push and pull
 request (the Go tests with the race detector, on Windows), builds the Windows exe as an artifact,
-and for a `v*` tag publishes it as a GitHub release, its version taken from the tag:
+and for a `v*` tag publishes it as a GitHub release.
+
+To release, first set the new version in all three places: `info.productVersion` in `wails.json`
+(the exe's file properties), `AppVersion` in `app.go`, and `version` in `frontend/package.json`
+(`npm --prefix frontend version 0.2.0 --no-git-tag-version`). Commit that, then tag it; CI fails
+if the three differ or the tag does not match them:
 
 ```
-git tag v0.2.0
+git tag -a v0.2.0 -m "ED Sidebinder v0.2.0"
 git push origin v0.2.0
 ```
