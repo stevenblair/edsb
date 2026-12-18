@@ -22,8 +22,8 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 
 This produces `build\bin\ed-hotas.exe` and `frontend\dist-web`. Check first that `ed-hotas.exe`
 is not running (the build cannot replace a running exe); if it is, ask for it to be closed.
-Plain `wails build` / `wails dev` crash with Go 1.27+ unless `-skipembedcreate` is passed; the
-scripts in `scripts\` already do that.
+The scripts in `scripts\` pass `-skipembedcreate`: Wails CLIs up to 2.12 crash on Go 1.27+ without
+it (2.17 does not). Install the CLI version pinned in `.github/workflows/ci.yml`.
 
 ## Verify in the packaged exe, not only in dev mode
 

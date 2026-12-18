@@ -243,7 +243,7 @@ and later other games, are meant to be entries there; code asks for the rig in v
 - Tests sit next to the code as `*.test.ts` and run with `npm test` in `frontend/`.
 - Prefer small pure functions. No network access at runtime: the app works fully offline.
 - Go: standard library where possible; `go vet ./...` and `go test ./...` must pass.
-- Windows is the primary platform. Node 24, Go 1.23 or later, Wails 2.12.
+- Windows is the primary platform. Node 24, Go 1.26 or later, Wails 2.17.
 
 ## Facts established about the game and the hardware
 

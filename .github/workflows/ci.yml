@@ -26,7 +26,7 @@ concurrency:
 env:
   GO_VERSION: '1.27.x'
   NODE_VERSION: '24'
-  WAILS_VERSION: 'v2.12.0'
+  WAILS_VERSION: 'v2.17.3'
 
 jobs:
   frontend:
@@ -99,7 +99,7 @@ jobs:
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"; else v="0.0.0-dev+${GITHUB_SHA::7}"; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      # -skipembedcreate: the Wails 2.12 CLI's embed check crashes on Go 1.27+ (see scripts/build.ps1).
+      # -skipembedcreate: harmless here; older Wails CLIs' embed check crashed on Go 1.27+ (see scripts/build.ps1).
       - name: Build
         run: wails build -skipembedcreate -clean -trimpath -ldflags "-X main.AppVersion=${{ steps.version.outputs.version }}"
       - uses: actions/upload-artifact@v7

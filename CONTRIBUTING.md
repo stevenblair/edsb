@@ -12,9 +12,9 @@ a public issue.
 
 ## Build
 
-Windows, [Go](https://go.dev/dl/) 1.23 or later, [Node](https://nodejs.org/) 24 and the
+Windows, [Go](https://go.dev/dl/) 1.26 or later, [Node](https://nodejs.org/) 24 and the
 [Wails v2 CLI](https://wails.io/docs/gettingstarted/installation)
-(`go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0`).
+(`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.3`).
 
 ```
 scripts\build.ps1          # build\bin\ed-hotas.exe and frontend\dist-web
@@ -22,7 +22,7 @@ scripts\dev-sandbox.ps1    # live-reload development against a copy of testdata\
 scripts\dev.ps1            # live-reload development against your real game folder
 ```
 
-The scripts pass `-skipembedcreate` to Wails: the Wails 2.12 CLI's embed check crashes on
+The scripts pass `-skipembedcreate` to Wails, so an older CLI (2.12) does not crash on
 Go 1.27+. On macOS/Linux use `scripts/build.sh` on that platform (Wails does not cross-compile
 desktop builds from Windows).
 
