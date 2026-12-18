@@ -4,3 +4,9 @@
 *.binds -text
 *.buttonMap -text
 *.start -text
+
+# Go source keeps LF line endings in every checkout: gofmt treats CRLF as unformatted, and
+# Windows checkouts (including the CI runner's) convert to CRLF by default.
+*.go text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
