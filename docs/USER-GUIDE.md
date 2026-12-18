@@ -137,9 +137,9 @@ may read. Add `?liveforce=gamepad` to try the Gamepad API fallback other browser
 
 ## Known limits
 
-- The 3D models are hand-built in code from the author's video frames, manufacturer photos and
-  WinWing's manual. Layout and proportions match the hardware; fine surface detail is simplified
-  (see `docs/model-comparison/` for photo-versus-render pairs). The Xbox 360 controller is built
+- The 3D models are hand-built in code from photos and video frames of real units, manufacturer
+  photos, and WinWing's manual. Layout and proportions match the hardware; fine surface detail is
+  simplified (see `docs/model-comparison/` for photo-versus-render pairs). The Xbox 360 controller is built
   from Microsoft's published size and public-domain drawings and photos (the sources are listed in
   `frontend/src/lib/three/gamepad-parts/layout.ts`); no source gives its heights, so those are
   estimated from the photos. The Steam Controller is traced from Valve's labelled top and
