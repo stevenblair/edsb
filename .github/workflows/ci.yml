@@ -1,0 +1,128 @@
+# Checks every push and pull request; builds the Windows desktop app; publishes a release for a
+# version tag (git tag v1.2.3 && git push origin v1.2.3).
+#
+#   frontend  type-check, unit tests and the web bundle (Linux)
+#   go        gofmt, vet and tests with the race detector (Windows, where the HID code lives), plus
+#             vet and build for Linux and macOS so the portable packages stay portable
+#   desktop   the packaged Windows exe, kept as a build artifact for 14 days
+#   release   for a v* tag only: the exe, versioned from the tag, attached to a GitHub release
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request makes an older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  GO_VERSION: '1.27.x'
+  NODE_VERSION: '24'
+  WAILS_VERSION: 'v2.12.0'
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Type-check
+        run: npm run check
+      - name: Unit tests
+        run: npm test
+      - name: Web bundle
+        run: npm run build:web
+
+  go:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: gofmt
+        shell: bash
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "Not gofmt-formatted:"; echo "$unformatted"; exit 1; fi
+      # frontend/dist holds only a placeholder here: the Go side builds and tests without the frontend.
+      - name: Vet
+        run: go vet ./...
+      # The race detector needs cgo; the Windows runner has a gcc.
+      - name: Tests (race detector)
+        shell: bash
+        env:
+          CGO_ENABLED: '1'
+        run: go test -race ./...
+      - name: Vet and build for Linux and macOS
+        shell: bash
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          GOOS=linux go vet ./...
+          GOOS=darwin go build ./...
+
+  desktop:
+    needs: [frontend, go]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install the Wails CLI
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@${{ env.WAILS_VERSION }}
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"; else v="0.0.0-dev+${GITHUB_SHA::7}"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      # -skipembedcreate: the Wails 2.12 CLI's embed check crashes on Go 1.27+ (see scripts/build.ps1).
+      - name: Build
+        run: wails build -skipembedcreate -clean -trimpath -ldflags "-X main.AppVersion=${{ steps.version.outputs.version }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ed-hotas-windows
+          path: build/bin/ed-hotas.exe
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ed-hotas-windows
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mv ed-hotas.exe "ed-sidebinder-${TAG}-windows.exe"
+          gh release create "$TAG" "ed-sidebinder-${TAG}-windows.exe" \
+            --repo "$GITHUB_REPOSITORY" --title "ED Sidebinder ${TAG}" --generate-notes

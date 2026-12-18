@@ -1,0 +1,14 @@
+build/bin
+node_modules
+# frontend/dist holds a tracked placeholder so that main.go's go:embed works on a fresh clone
+# (go vet / go test before any frontend build); the build output itself is not tracked.
+frontend/dist/*
+!frontend/dist/.gitkeep
+
+reference/
+frontend/dist-web
+frontend/node_modules
+*.exe~
+.scratch/
+.sandbox/
+.wrangler/

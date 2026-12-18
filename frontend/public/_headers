@@ -1,0 +1,17 @@
+# Response headers for the hosted website (Cloudflare Pages reads this file from the site root).
+# The desktop app ignores it.
+
+# Built assets have a content hash in their name, so they can be cached for good.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The page asks for USB device (WebHID) and folder access, so it must not be framed by another
+# site, and it loads nothing from anywhere else. Svelte sets style attributes, hence 'unsafe-inline'
+# for styles only; images and fonts may be inlined by the build as data: URLs, and the saved PNG
+# reference card is a blob: URL.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Permissions-Policy: hid=(self), gamepad=(self), camera=(), microphone=(), geolocation=(), usb=(), serial=()

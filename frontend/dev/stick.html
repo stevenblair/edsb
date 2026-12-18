@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stick model harness</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0b0f14; overflow: hidden; font-family: system-ui, sans-serif; }
+      #info { position: fixed; left: 10px; bottom: 8px; color: #8a96a6; font-size: 12px; pointer-events: none; }
+      .lbl { color: #e8eef6; background: rgba(20, 28, 38, 0.82); border: 1px solid #3b82f6; border-radius: 3px;
+             padding: 1px 4px; font-size: 11px; white-space: nowrap; transform: translate(6px, -50%); }
+      .dot { width: 6px; height: 6px; border-radius: 50%; background: #facc15; box-shadow: 0 0 0 1px #000; }
+    </style>
+  </head>
+  <body>
+    <div id="info"></div>
+    <script type="module" src="./stick.ts"></script>
+  </body>
+</html>

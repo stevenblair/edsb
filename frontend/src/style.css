@@ -1,0 +1,138 @@
+/* Design tokens. Cockpit-instrument feel: deep blue-black ground, amber as the single accent
+   (Elite's HUD colour), with three semantic tones for binding categories. Dark-first. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0f14;
+  --bg-raised: #121821;
+  --bg-sunken: #070a0e;
+  --panel: #161d28;
+  --panel-hover: #1c2533;
+  --line: #263142;
+  --line-strong: #3a4960;
+  --fg: #e8edf4;
+  --fg-muted: #94a2b5;
+  --fg-faint: #5f6d80;
+  --accent: #ff8a1f;
+  --accent-fg: #1a0f02;
+  --accent-soft: #ff8a1f26;
+  --combat: #e8641c;
+  --combat-soft: #e8641c26;
+  --flight: #6cb2ff;
+  --flight-soft: #6cb2ff26;
+  --uitone: #86d66b;
+  --uitone-soft: #86d66b26;
+  --other: #b7a6ff;
+  --other-soft: #b7a6ff26;
+  /* Live hardware input: what is being pressed or moved right now. Distinct from amber selection. */
+  --live: #5ce1ff;
+  --live-soft: #5ce1ff2e;
+  --ok: #4fd18b;
+  --warn: #ffc247;
+  --danger: #ff5d5d;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow: 0 8px 30px #0009;
+  --font: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --fs-xs: 11px;
+  --fs-sm: 12.5px;
+  --fs-md: 14px;
+  --fs-lg: 17px;
+  --fs-xl: 22px;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: var(--accent-soft); }
+
+/* ---- Shared UI kit (global classes; component styles build on these) ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 12px; border-radius: var(--radius);
+  border: 1px solid var(--line-strong); background: var(--panel); color: var(--fg);
+  font-size: var(--fs-sm); font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.btn:hover:not(:disabled) { background: var(--panel-hover); border-color: var(--fg-faint); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.primary:hover:not(:disabled) { background: #ffa04a; border-color: #ffa04a; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--fg-muted); }
+.btn.ghost:hover:not(:disabled) { background: var(--panel-hover); color: var(--fg); }
+.btn.danger { border-color: var(--danger); color: var(--danger); background: transparent; }
+.btn.danger:hover:not(:disabled) { background: #ff5d5d1f; }
+.btn.small { height: 26px; padding: 0 8px; font-size: var(--fs-xs); }
+.btn.icon { width: 32px; padding: 0; }
+.btn.icon.small { width: 26px; }
+
+.input {
+  height: 32px; padding: 0 10px; border-radius: var(--radius); width: 100%;
+  border: 1px solid var(--line-strong); background: var(--bg-sunken); color: var(--fg);
+  font-size: var(--fs-sm);
+}
+.input::placeholder { color: var(--fg-faint); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 999px;
+  font-size: var(--fs-xs); font-weight: 600; border: 1px solid var(--line-strong); color: var(--fg-muted);
+}
+.tone-combat { color: var(--combat); } .tone-flight { color: var(--flight); }
+.tone-ui { color: var(--uitone); } .tone-other { color: var(--other); }
+.chip.tone-combat { background: var(--combat-soft); border-color: transparent; }
+.chip.tone-flight { background: var(--flight-soft); border-color: transparent; }
+.chip.tone-ui { background: var(--uitone-soft); border-color: transparent; }
+.chip.tone-other { background: var(--other-soft); border-color: transparent; }
+
+.kbd {
+  font-family: var(--font-mono); font-size: var(--fs-xs); padding: 1px 6px; border-radius: 4px;
+  background: var(--bg-sunken); border: 1px solid var(--line); color: var(--fg-muted);
+}
+.eyebrow {
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--fg-faint);
+}
+.muted { color: var(--fg-muted); } .faint { color: var(--fg-faint); }
+
+/* A card folded to one line (<details class="fold">): a title and a faint note in the summary,
+   the rest shown when it is opened. The details panel's Conflicts and Worth binding use it. */
+.fold {
+  display: block; padding: 10px 12px; min-width: 0;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
+}
+.fold > summary {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px;
+  cursor: pointer; list-style: none;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: '▸'; color: var(--fg-faint); font-size: var(--fs-sm); transition: transform 0.12s; }
+.fold[open] > summary::before { transform: rotate(90deg); }
+.fold[open] { padding-bottom: 12px; }
+.fold-title { font-size: var(--fs-sm); font-weight: 600; color: var(--fg-muted); }
+.fold > summary:hover .fold-title { color: var(--fg); }
+.fold-note { font-size: var(--fs-xs); color: var(--fg-faint); }
+@media (prefers-reduced-motion: reduce) { .fold > summary::before { transition: none; } }
+.scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: var(--fs-xl); } h2 { font-size: var(--fs-lg); } h3 { font-size: var(--fs-md); }
+p { margin: 0; }
+
+/* Desktop window edges: while the pointer is in a resize band, show the resize cursor over
+   whatever is underneath (see lib/app/frameless.ts). */
+html[data-resize],
+html[data-resize] * {
+  cursor: var(--resize-cursor) !important;
+}

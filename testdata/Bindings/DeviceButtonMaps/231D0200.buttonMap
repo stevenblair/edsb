@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Root>
+	<Joy_1>Trigger 1st stage</Joy_1>
+	<Joy_2>Trigger 2nd stage</Joy_2>
+	<Joy_3>A2 red button</Joy_3>
+	<Joy_4>B1 side button</Joy_4>
+	<Joy_5>D1 pinky button</Joy_5>
+	<Joy_6>A3 hat Up</Joy_6>
+	<Joy_7>A3 hat Right</Joy_7>
+	<Joy_8>A3 hat Down</Joy_8>
+	<Joy_9>A3 hat Left</Joy_9>
+	<Joy_10>A3 hat Push</Joy_10>
+	<Joy_11>A4 hat Up</Joy_11>
+	<Joy_12>A4 hat Right</Joy_12>
+	<Joy_13>A4 hat Down</Joy_13>
+	<Joy_14>A4 hat Left</Joy_14>
+	<Joy_15>A4 hat Push</Joy_15>
+	<Joy_16>C1 hat Up</Joy_16>
+	<Joy_17>C1 hat Right</Joy_17>
+	<Joy_18>C1 hat Down</Joy_18>
+	<Joy_19>C1 hat Left</Joy_19>
+	<Joy_20>C1 hat Push</Joy_20>
+	<Joy_21>Rapid-fire Push</Joy_21>
+	<Joy_22>Rapid-fire Pull</Joy_22>
+	<Joy_23>Base En1 Up</Joy_23>
+	<Joy_24>Base En1 Down</Joy_24>
+	<Joy_25>Base En2 Up</Joy_25>
+	<Joy_26>Base En2 Down</Joy_26>
+	<Joy_27>Base F1</Joy_27>
+	<Joy_28>Base F2</Joy_28>
+	<Joy_29>Base F3</Joy_29>
+	<Joy_POV1Up>A1 hat Up</Joy_POV1Up>
+	<Joy_POV1Right>A1 hat Right</Joy_POV1Right>
+	<Joy_POV1Down>A1 hat Down</Joy_POV1Down>
+	<Joy_POV1Left>A1 hat Left</Joy_POV1Left>
+	<Joy_XAxis>Stick X</Joy_XAxis>
+	<Joy_YAxis>Stick Y</Joy_YAxis>
+	<Joy_RZAxis>Stick Twist</Joy_RZAxis>
+	<Joy_ZAxis>Base Throttle Lever</Joy_ZAxis>
+</Root>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panels harness</title>
+</head>
+<body>
+<!--
+  ?view=start|actions|conflicts|apply|backups|settings|help|open|toasts
+  ?edit=1         make a few realistic edits first (Apply dialog, "Changed" filter)
+  ?conflict=1     create a HOTAS clash
+  ?backend=desktop|folder|folder-nodir   fake that backend's state (display only) with sample backups
+  ?desktop=1 | ?err=<text> | ?starting=1   start screen variants;  ?remembered=1 | ?nofolder=1   open dialog variants
+  ?w=380          side panel width;  ?q=<search>  ?filter=hotas,unbound,changed,conflicts  ?tab=general|ship|srv|onfoot
+  ?assign=<Action>  start "pick a control" for an action;  ?running=1 ?ondisk=1  fake apply warnings
+  ?nochanges=1    apply dialog with no edits
+-->
+<div id="app"></div>
+<script type="module" src="./panels.ts"></script>
+</body>
+</html>

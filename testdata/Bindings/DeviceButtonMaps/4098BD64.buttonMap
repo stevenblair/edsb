@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Root>
+	<Joy_1>Lever 1 Idle detent</Joy_1>
+	<Joy_2>Lever 2 Idle detent</Joy_2>
+	<Joy_30>Lever 1 Off detent</Joy_30>
+	<Joy_31>Lever 2 Off detent</Joy_31>
+	<Joy_3>R-handle Switch 3</Joy_3>
+	<Joy_4>R-handle Switch 4</Joy_4>
+	<Joy_5>R-handle Switch 5</Joy_5>
+	<Joy_6>R-Hat1 Up</Joy_6>
+	<Joy_7>R-Hat1 Right</Joy_7>
+	<Joy_8>R-Hat1 Down</Joy_8>
+	<Joy_9>R-Hat1 Left</Joy_9>
+	<Joy_10>R-Hat1 Push</Joy_10>
+	<Joy_12>R-Hat2 Up</Joy_12>
+	<Joy_13>R-Hat2 Right</Joy_13>
+	<Joy_14>R-Hat2 Down</Joy_14>
+	<Joy_15>R-Hat2 Left</Joy_15>
+	<Joy_16>R-Hat2 Push</Joy_16>
+	<Joy_17>R-Hat3 Up</Joy_17>
+	<Joy_18>R-Hat3 Right</Joy_18>
+	<Joy_19>R-Hat3 Down</Joy_19>
+	<Joy_20>R-Hat3 Left</Joy_20>
+	<Joy_21>R-Hat3 Push</Joy_21>
+	<Joy_22>R-handle 3-way 22</Joy_22>
+	<Joy_23>R-handle 3-way 23</Joy_23>
+	<Joy_24>R-handle 3-way 24</Joy_24>
+	<Joy_28>R-Hat4 Up</Joy_28>
+	<Joy_29>R-Hat4 Right</Joy_29>
+	<Joy_32>R-Hat4 Down</Joy_32>
+	<Joy_33>R-Hat4 Left</Joy_33>
+	<Joy_34>R-Hat4 Push</Joy_34>
+	<Joy_35>Ministick Push</Joy_35>
+	<Joy_XAxis>Ministick X</Joy_XAxis>
+	<Joy_YAxis>Ministick Y</Joy_YAxis>
+	<Joy_ZAxis>R-handle Z control</Joy_ZAxis>
+	<Joy_RXAxis>Throttle Lever 1</Joy_RXAxis>
+	<Joy_RYAxis>Throttle Lever 2</Joy_RYAxis>
+	<Joy_50>L-handle Button 50</Joy_50>
+	<Joy_51>L-Hat Up</Joy_51>
+	<Joy_52>L-Hat Right</Joy_52>
+	<Joy_53>L-Hat Down</Joy_53>
+	<Joy_54>L-Hat Left</Joy_54>
+	<Joy_55>L-Hat Push</Joy_55>
+	<Joy_56>L-handle Button 56</Joy_56>
+	<Joy_57>L-handle 3-way 57</Joy_57>
+	<Joy_58>L-handle 3-way 58</Joy_58>
+	<Joy_59>L-handle 3-way 59</Joy_59>
+	<Joy_73>Base Switch 73</Joy_73>
+	<Joy_74>Base Switch 74</Joy_74>
+	<Joy_76>Base Switch 76</Joy_76>
+	<Joy_80>Base Button 80</Joy_80>
+	<Joy_81>Base Button 81</Joy_81>
+	<Joy_82>Base Button 82</Joy_82>
+	<Joy_92>Base Button 92</Joy_92>
+	<Joy_96>Base Button 96</Joy_96>
+	<Joy_97>Knob 1 Minus</Joy_97>
+	<Joy_98>Knob 1 Plus</Joy_98>
+	<Joy_99>Knob 1 Push</Joy_99>
+	<Joy_100>Knob 2 Minus</Joy_100>
+	<Joy_101>Knob 2 Plus</Joy_101>
+	<Joy_102>Knob 2 Push</Joy_102>
+	<Joy_103>Knob 3 Minus</Joy_103>
+	<Joy_104>Knob 3 Plus</Joy_104>
+	<Joy_105>Knob 3 Push</Joy_105>
+</Root>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- The app's mark (the same paths as the top bar logo). The hexagon is the icon's own outline:
+       the app's background colour inside, nothing outside. scripts/icons.sh makes the .ico and
+       .png icons from the same drawing. -->
+  <g fill="none" stroke="#ff8a1f" stroke-linejoin="round" stroke-linecap="round" transform="translate(12 12) scale(1.09) translate(-12 -12)">
+    <path d="M12 2.5l8.5 5v9L12 21.5l-8.5-5v-9z" fill="#0b0f14" stroke-width="2.2"/>
+    <path d="M12 7.2v9.8M7.5 10.2l4.5-3 4.5 3" stroke-width="2.3"/>
+  </g>
+</svg>

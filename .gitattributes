@@ -1,0 +1,6 @@
+# Game files are kept byte for byte. Elite writes .binds with CRLF line endings, and the tests and
+# the sample bundled into the website depend on those exact bytes. Without this, git stores them
+# with LF, so a Linux checkout (the deploy workflow) gets different files from a Windows one.
+*.binds -text
+*.buttonMap -text
+*.start -text
