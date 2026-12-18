@@ -9,6 +9,15 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 needs a migration first: svelte-check's support is experimental and needs a
+      # content mapper, and its DOM types break the folder-access code (src/lib/backend/folder.ts).
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Keep the Node types on the major version CI and the website build run (NODE_VERSION in
+      # .github/workflows/ci.yml); raise both together by hand.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
   - package-ecosystem: gomod
     directory: /
     schedule:
