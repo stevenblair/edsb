@@ -2,7 +2,7 @@
 // browser's chooser; after that the browser remembers it and capture can resume without asking.
 // Only the supported joysticks are requested and opened, and only their joystick collections are
 // decoded. Keyboards and mice are never touched.
-import { deviceById, stillWanted } from '../devices'
+import { alternativesTo, deviceById, stillWanted } from '../devices'
 import { SourceEvents, edIdOf, now, vidPid } from './emitter'
 import {
   buildLayout,
@@ -236,7 +236,8 @@ export class WebHidSource extends SourceEvents implements InputSource {
     const missing = this.wanted.filter((id) => !haveIds.has(id) && stillWanted(id, haveIds))
     if (missing.length && hasUserActivation()) {
       const filters: HIDFilter[] = []
-      for (const id of missing) {
+      // Whichever stick and throttle the player has: the chooser lists the others that would do too.
+      for (const id of new Set(missing.flatMap(alternativesTo))) {
         const v = vidPid(id)
         if (!v) continue
         for (const usage of JOYSTICK_USAGES) filters.push({ ...v, usagePage: 0x01, usage })

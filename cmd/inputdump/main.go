@@ -2,7 +2,7 @@
 // state as it changes, for diagnosing live input capture. It only ever reads joystick, game
 // pad and multi-axis controller collections; keyboards and mice are never opened.
 //
-//	go run ./cmd/inputdump                       # the supported HOTAS (231D0200 4098BD64)
+//	go run ./cmd/inputdump                       # the supported sticks and throttles
 //	go run ./cmd/inputdump 4098BD64              # one device
 //	go run ./cmd/inputdump -all-joysticks        # any game controller (class rule still applies)
 //	go run ./cmd/inputdump -raw 4098BD64         # also print every raw input report
@@ -22,7 +22,8 @@ import (
 	"ed-hotas/internal/hidinput"
 )
 
-var defaultIDs = []string{"231D0200", "4098BD64"}
+// The sticks (right, left, right with SEM), the Omni Throttles (left, right) and the throttle.
+var defaultIDs = []string{"231D0200", "231D0201", "231D0204", "231D3201", "231D3200", "4098BD64"}
 
 func main() {
 	all := flag.Bool("all-joysticks", false, "accept any joystick-class device, not just the given VID/PIDs")

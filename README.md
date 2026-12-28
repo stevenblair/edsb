@@ -10,8 +10,8 @@ Change it, then apply it to the game. Runs on Windows as a desktop app, or in an
 
 | Role | Supported hardware |
 |---|---|
-| Stick | VKB Gladiator EVO / NXT EVO (right or left hand) |
-| Throttle | WinWing Orion Throttle Base II + F-15EX handles |
+| Stick | VKB Gladiator EVO / NXT EVO (right or left hand; right hand also with the SEM module) |
+| Throttle | WinWing Orion Throttle Base II + F-15EX handles, or VKB Omni Throttle (left or right hand) |
 | Game controller | Xbox 360, One, or Series pad; Valve Steam Controller (2026) |
 | Keyboard and mouse | UK keyboard layout |
 

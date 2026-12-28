@@ -50,6 +50,11 @@ export interface Layout {
    * buttons double as modifiers), set where they belong to a situation being arranged.
    */
   settings?: Readonly<Record<string, string>>
+  /**
+   * Devices of the rig this layout knows nothing about (an Omni Throttle, for one written for
+   * another throttle): their bindings are left alone, as those of a device outside the rig.
+   */
+  leaves?: readonly string[]
 }
 
 /** One situation, or every situation the layout covers. */

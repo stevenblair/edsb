@@ -73,6 +73,11 @@ export interface DeviceDef {
    */
   hand?: 'left'
   /**
+   * Where it stands on the desk when that is not where its role says: an Omni Throttle is a stick
+   * by its controls and its model, and stands in the throttle's place. The 3D view goes by this.
+   */
+  place?: 'throttle'
+  /**
    * How to show this device for the other hand: its model is mirrored left to right, and these
    * tables keep the meaning of everything that the mirror moves. `controls`: pairs whose parts
    * trade places (the mirror puts the part built as the left button on the right). `keys`: the
