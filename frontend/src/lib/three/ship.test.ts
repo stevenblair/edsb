@@ -229,7 +229,8 @@ describe('Mandalay model', () => {
           if (p > -0.05) out.push(`pitch ${pitch} roll ${roll} yaw ${yaw}: ${p.toFixed(3)} m`)
         }
     expect(out, 'swivelling parts within 5 cm of, or through, the hull skin').toEqual([])
-  })
+    // Tens of thousands of raycasts: a slow CI machine needs more than the default 5 s.
+  }, 30_000)
 
   /** The six hardpoint bays: each one's gun, door hinges, dark well and opening (plan view, hull metres). */
   function bays(m: ReturnType<typeof buildShipModel>) {
