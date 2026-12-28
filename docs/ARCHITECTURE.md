@@ -239,7 +239,10 @@ and later other games, are meant to be entries there; code asks for the rig in v
   has one of, for "not connected" and the browser's chooser. The built-in layouts name the usual two
   only, so they carry `Layout.leaves`: applying one never touches an alternate's bindings.
   `omni=left|right` shows the rig as if that Omni Throttle were plugged in (`simoperate=omni` works
-  it); on a page, `siminput=1&simomni=left|right` simulates one.
+  it); on a page, `siminput=1&simomni=left|right` simulates one. `scripts/try-omni.ps1` opens the
+  built app that way on a sandbox copy. Its model is the stick's (`buildStickModel({ omni: true })`)
+  with VKB's adapter between shaft and grip: `three/stick-parts/omni.ts` holds the measured shape,
+  and the grip twists about its seat on the elbow, not about the shaft.
 - **Development switches** (honoured on the Vite dev server and on pages served from localhost; the
   hosted site ignores all but `sample` and `liveforce`, see `src/lib/devswitch.ts`): `?rig=kbm|hotas` puts a rig in view for the session, `?hand=left|right|auto` uses that hand for the session (Settings → 3D view → Hand
   is the saved choice); `?simkbm=1`

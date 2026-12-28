@@ -20,7 +20,8 @@ export interface DeviceWithModel {
 
 /** The model for each kind of device. A role without one gets the generated stand-in. */
 const BUILDERS: Partial<Record<DeviceDef['role'], (def: DeviceDef) => DeviceModel>> = {
-  stick: (def) => buildStickModel({ leftHand: def.hand === 'left' }),
+  // A stick that stands in the throttle's place is an Omni Throttle: the same stick on VKB's adapter.
+  stick: (def) => buildStickModel({ leftHand: def.hand === 'left', omni: def.place === 'throttle' }),
   throttle: buildThrottleModel,
   keyboard: buildKeyboardModel,
   mouse: buildMouseModel,
