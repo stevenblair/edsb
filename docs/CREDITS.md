@@ -11,7 +11,8 @@ Button numbering for the throttle and stick layouts: the Joystick Diagrams templ
 controller presets come from. Xbox 360 controller geometry: Xbox360_gamepad.svg and photos of the
 black controller on Wikimedia Commons (public domain), gamepadviewer.com and SDL's
 testgamecontroller.c. Steam Controller geometry: Valve's published size and its labelled line
-drawings (as shown on iFixit), checked against Valve's render and review photos. Mouse shape:
+drawings (as shown on iFixit), checked against Valve's render and review photos. Omni Throttle
+Adapter geometry: measured off VKB's product photos (vkb-sim.com.au, flightsimcontrols.com). Mouse shape:
 measured in part off Hayden Schiff's photo set "Logitech MX Master 3S" on Wikimedia Commons
 (CC BY 4.0). Font: Nunito (SIL Open Font License, `frontend/src/assets/fonts/OFL.txt`).
 

@@ -163,8 +163,8 @@ may read. Add `?liveforce=gamepad` to try the Gamepad API fallback other browser
   Joy_23-26 (Sw1 / En1) are unconfirmed for the EVO base.
 - The Omni Throttle and the Gladiator with a SEM module were added from their USB ids, without a unit
   to test on. Their buttons and axes are taken to be numbered like the right-hand Gladiator EVO's
-  and are marked as unconfirmed; **Help → Check hardware** shows what yours sends. The Omni
-  Throttle's model stands upright, without the adapter that leans the grip forward; the SEM module's
+  and are marked as unconfirmed; **Help → Check hardware** shows what yours sends. The
+  shape of the Omni Throttle's adapter was measured from VKB's product photos; the SEM module's
   switches are not shown; and the light settings do not reach either device.
 - Live input on the website without WebHID falls back to the browser Gamepad API, which reports
   at most about 32 buttons per device and no hat directions, so most of the throttle's higher

@@ -29,6 +29,8 @@ const ray = new THREE.Raycaster()
 /** Extra forward lean of the grip about the top of the shaft (rad). */
 const GRIP_LEAN = 0.12
 const LEAN_PIVOT = new THREE.Vector3(0, 102, 0)
+/** Height, in the grip's own frame, of the face it stands on when fitted to an Omni Throttle Adapter. */
+export const OMNI_SEAT_Y = 97
 
 /** First surface hit on `target` casting from `from` along `dir`. */
 function hit(target: THREE.Object3D, from: THREE.Vector3, dir: THREE.Vector3) {
@@ -295,7 +297,7 @@ function faceplate(m: Mats, head: THREE.Group, controls: Record<string, THREE.Ob
 
 // --------------------------------------------------------------- assembly
 
-export function buildGrip(m: Mats, controls: Record<string, THREE.Object3D>): THREE.Group {
+export function buildGrip(m: Mats, controls: Record<string, THREE.Object3D>, o: { omni?: boolean } = {}): THREE.Group {
   const grip = new THREE.Group()
   grip.name = 'grip'
 
@@ -506,13 +508,26 @@ export function buildGrip(m: Mats, controls: Record<string, THREE.Object3D>): TH
     grip.add(pr)
   }
 
-  // twist: clamp block under the grip on the shaft
-  {
-    const { g, add } = anchored('stick-twist', V(20, 105, 0))
-    add(mk(rbox(34, 8, 48, 3), m.base, 'clamp'), V(0, 105, -1))
-    add(mk(knurled(14, 4, 30, 0.5, 0.5), m.cap, 'clamp-ring'), V(0, 99, 0))
-    grip.add(g)
-    controls['stick-twist'] = g
+  // twist: clamp block under the grip on the shaft; on an Omni Throttle's elbow, the round collar
+  // with its brass screw instead (which stays square to the elbow while the grip leans on it)
+  const twist = anchored('stick-twist', V(20, 105, 0))
+  controls['stick-twist'] = twist.g
+  if (o.omni) {
+    const bottom = OMNI_SEAT_Y - 2.2 // a little into the elbow, which it meets at a slight angle
+    twist.add(mk(new THREE.CylinderGeometry(17, 17, 108 - bottom, 56), m.base, 'omni-grip-collar'), V(0, (108 + bottom) / 2, 0))
+    const brass = m.metal.clone()
+    brass.color.set(0xb08d3c)
+    const screw = mk(new THREE.CylinderGeometry(1.9, 1.9, 1, 20), brass, 'omni-grip-screw')
+    screw.rotation.x = Math.PI / 2
+    twist.add(screw, V(0, OMNI_SEAT_Y + 2.6, 17))
+    const hex = mk(new THREE.CylinderGeometry(0.95, 0.95, 0.3, 6), m.hole, 'omni-grip-screw-hex')
+    hex.rotation.x = Math.PI / 2
+    twist.add(hex, V(0, OMNI_SEAT_Y + 2.6, 17.45))
+    brass.dispose()
+  } else {
+    twist.add(mk(rbox(34, 8, 48, 3), m.base, 'clamp'), V(0, 105, -1))
+    twist.add(mk(knurled(14, 4, 30, 0.5, 0.5), m.cap, 'clamp-ring'), V(0, 99, 0))
+    grip.add(twist.g)
   }
 
   // the whole grip leans forward on its clamp (VKB product photos, 3/4 views)
@@ -525,5 +540,6 @@ export function buildGrip(m: Mats, controls: Record<string, THREE.Object3D>): TH
   lean.add(inner)
   while (grip.children.length) inner.add(grip.children[0])
   grip.add(lean)
+  if (o.omni) grip.add(twist.g)
   return grip
 }

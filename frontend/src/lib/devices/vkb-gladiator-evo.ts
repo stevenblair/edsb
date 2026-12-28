@@ -234,10 +234,11 @@ export const vkbGladiatorEvoSem: DeviceDef = {
 }
 
 /**
- * The Omni Throttle: a Gladiator NXT EVO whose grip stands on an adapter that leans it forward, held
- * in the other hand from the stick and used as a throttle that also moves sideways and twists. Same
- * grip and base as the stick, with USB ids of its own (231D3201 left, 231D3200 right). Its axes are
- * named for what the hand does, since what they fly (thrust, usually) is the player's choice.
+ * The Omni Throttle: a Gladiator NXT EVO whose grip stands on an adapter that carries it outboard and
+ * lays it back across the base (three/stick-parts/omni.ts), held in the other hand from the stick and
+ * used as a throttle that also moves sideways and twists. Same grip and base as the stick, with USB
+ * ids of its own (231D3201 left, 231D3200 right). Its axes are named for what the hand does, since
+ * what they fly (thrust, usually) is the player's choice.
  */
 function omniThrottle(id: string, base: DeviceDef, side: 'left' | 'right'): DeviceDef {
   return {
@@ -264,7 +265,7 @@ function omniThrottle(id: string, base: DeviceDef, side: 'left' | 'right'): Devi
       ...buttonMapNames,
       ...nameCaseAll({ Joy_XAxis: 'Grip X (left / right)', Joy_YAxis: 'Grip Y (forward / back)', Joy_RZAxis: 'Grip Twist' }),
     },
-    notes: `${UNCONFIRMED} The model shows the grip upright, without the adapter that leans it forward.`,
+    notes: `${UNCONFIRMED} The adapter's shape was measured from VKB's product photos.`,
   }
 }
 

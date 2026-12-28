@@ -5,8 +5,9 @@
 import * as THREE from 'three'
 import type { DeviceModel } from './types'
 import { BASE_COLLAR_TOP, buildBase } from './stick-parts/base'
-import { buildGrip } from './stick-parts/grip'
+import { OMNI_SEAT_Y, buildGrip } from './stick-parts/grip'
 import { makeMats } from './stick-parts/kit'
+import { buildOmniAdapter, omniSeat } from './stick-parts/omni'
 import { rigStick } from './stick-parts/rig'
 import { mirrorInput, type MirrorTable } from './mirror'
 
@@ -26,23 +27,47 @@ export const LEFT_GRIP_MIRROR: MirrorTable = {
   axes: ['Joy_RXAxis'], // A1 as a ministick
 }
 
-export function buildStickModel(opts: { leftHand?: boolean } = {}): DeviceModel {
+export interface StickOptions {
+  leftHand?: boolean
+  /** The Omni Throttle: the grip on VKB's adapter, lying back across the base, instead of upright. */
+  omni?: boolean
+}
+
+export function buildStickModel(opts: StickOptions = {}): DeviceModel {
   const mats = makeMats()
   const controls: Record<string, THREE.Object3D> = {}
   const object = new THREE.Group()
-  object.name = opts.leftHand ? 'vkb-gladiator-nxt-evo-left' : 'vkb-gladiator-nxt-evo'
+  object.name = `vkb-gladiator-nxt-evo${opts.omni ? '-omni' : ''}${opts.leftHand ? '-left' : ''}`
   const mm = new THREE.Group()
   mm.name = 'stick-mm'
   mm.scale.setScalar(0.01)
   object.add(mm)
   mm.add(buildBase(mats, controls))
-  // the grip model's clamp sits at y ~101 mm; lower it onto the base's gimbal collar
-  const grip = buildGrip(mats, controls)
-  grip.position.y = BASE_COLLAR_TOP + 12 - 101
+  const grip = buildGrip(mats, controls, { omni: opts.omni })
   if (opts.leftHand) grip.scale.x = -1
-  mm.add(grip)
+  let seat: THREE.Group | undefined
+  if (opts.omni) {
+    // The adapter moves with the shaft, so it belongs to the same control: working either works X/Y.
+    const adapter = buildOmniAdapter(mats)
+    if (opts.leftHand) adapter.scale.x = -1
+    const shaft = controls['stick-xy']
+    adapter.position.copy(shaft.position).negate()
+    shaft.add(adapter)
+    const at = omniSeat(!!opts.leftHand)
+    seat = new THREE.Group()
+    seat.name = 'omni-seat'
+    seat.position.copy(at.position)
+    seat.quaternion.copy(at.quaternion)
+    grip.position.y = -OMNI_SEAT_Y
+    seat.add(grip)
+    mm.add(seat)
+  } else {
+    // the grip model's clamp sits at y ~101 mm; lower it onto the base's gimbal collar
+    grip.position.y = BASE_COLLAR_TOP + 12 - 101
+    mm.add(grip)
+  }
   // moving parts: grip on the gimbal, controls on their hinges (stick-parts/rig.ts)
-  const rig = rigStick(mm, grip, controls)
+  const rig = rigStick(mm, grip, controls, seat)
   object.updateMatrixWorld(true)
 
   const dispose = () => {
