@@ -4,7 +4,7 @@ import type { KeyRef } from '../core/types'
 import type { ControlInput, DeviceControl, DeviceDef } from './types'
 import { keyboard } from './keyboard'
 import { mouse } from './mouse'
-import { vkbGladiatorEvo, vkbGladiatorEvoLeft } from './vkb-gladiator-evo'
+import { vkbGladiatorEvo, vkbGladiatorEvoLeft, vkbGladiatorEvoSem, vkbOmniThrottleLeft, vkbOmniThrottleRight } from './vkb-gladiator-evo'
 import { winwingOrion2F15ex } from './winwing-orion2-f15ex'
 import { GRIPS, steamController2, type GripId } from './steam-controller-2'
 import { xbox360 } from './xbox360'
@@ -18,8 +18,15 @@ export const DEVICES: DeviceDef[] = [winwingOrion2F15ex, vkbGladiatorEvo]
 /** The same for a left-handed pilot: the left-hand stick on the left, the throttle on the right. */
 export const LEFT_DEVICES: DeviceDef[] = [vkbGladiatorEvoLeft, winwingOrion2F15ex]
 
-/** Every controller the app knows (both sticks and the throttle): what live input looks for. */
-export const CONTROLLERS: DeviceDef[] = [winwingOrion2F15ex, vkbGladiatorEvo, vkbGladiatorEvoLeft]
+/**
+ * Devices that take the place of one of those when they are what the player has (rigs.ts,
+ * `hotasDevices`): the stick with a SEM module, and the Omni Throttle for either hand. The built-in
+ * layouts are not written for them and leave them alone (Layout.leaves).
+ */
+export const ALTERNATES: DeviceDef[] = [vkbGladiatorEvoSem, vkbOmniThrottleLeft, vkbOmniThrottleRight]
+
+/** Every controller the app knows (the sticks and the throttles): what live input looks for. */
+export const CONTROLLERS: DeviceDef[] = [winwingOrion2F15ex, vkbGladiatorEvo, vkbGladiatorEvoLeft, ...ALTERNATES]
 
 /** The keyboard and the mouse. Keyboard first: it sits on the left. */
 export const KBM_DEVICES: DeviceDef[] = [keyboard, mouse]
@@ -34,10 +41,18 @@ export const STEAM_DEVICES: DeviceDef[] = [steamController2]
 export const ALL_DEVICES: DeviceDef[] = [...CONTROLLERS, ...KBM_DEVICES, ...PAD_DEVICES, ...STEAM_DEVICES]
 
 /**
- * Devices of which a player has one, not all: the right- and left-hand sticks. Live input looks
+ * Devices of which a player has one, not all: the sticks, and the throttles. Live input looks
  * for every controller, but one of these missing while another is there is not "not connected".
  */
-export const ONE_OF: readonly (readonly string[])[] = [[vkbGladiatorEvo.id, vkbGladiatorEvoLeft.id]]
+export const ONE_OF: readonly (readonly string[])[] = [
+  [vkbGladiatorEvo.id, vkbGladiatorEvoLeft.id, vkbGladiatorEvoSem.id],
+  [winwingOrion2F15ex.id, vkbOmniThrottleLeft.id, vkbOmniThrottleRight.id],
+]
+
+/** The devices that would do in place of `id`, itself first: what to offer when it is missing. */
+export function alternativesTo(id: string): string[] {
+  return [id, ...(ONE_OF.find((g) => g.includes(id)) ?? []).filter((g) => g !== id)]
+}
 
 /**
  * Whether `id` should be asked for or reported missing, given the devices that are there: not
@@ -51,7 +66,7 @@ export function stillWanted(id: string, present: ReadonlySet<string>): boolean {
   return present.has(id) || group[0] === id
 }
 
-/** The "Not connected: A, B. …" note of a capture backend without the sticks of the other hand. */
+/** The "Not connected: A, B. …" note of a capture backend without the sticks and throttles the player has another of. */
 export function withoutOtherHand(note: string, present: ReadonlySet<string>): string {
   return note.replace(/Not connected: ([^.]+)\. Plug it in and it will be picked up automatically\./, (all, list: string) => {
     const ids = list.split(/,\s*/).filter((id) => stillWanted(id.trim(), present))
@@ -68,7 +83,7 @@ export function deviceById(id: string): DeviceDef | undefined {
   return byId.get(id)
 }
 
-/** A supported controller: a stick (either hand) or the throttle (not the keyboard or mouse). */
+/** A supported controller: a stick or a throttle, any of them (not the keyboard or mouse). */
 export function isSupportedDevice(id: string): boolean {
   return controllerIds.has(id)
 }

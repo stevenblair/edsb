@@ -1,6 +1,7 @@
 // Stand-alone harness for the stick model.
 // URL params: az, el (deg; az 0 = in front of the stick looking back at it, 180 = pilot's view),
 // dist, tx/ty/tz (target, units; `target` = ty), fov, roll (deg), labels=1, hl=<controlId>,
+// omni=1 (on the Omni Throttle Adapter), hand=left, cam=x,y,z (mm; overrides az/el/dist),
 // bg=<hex> (e.g. bg=f2f2f2 for product-photo matching), grid=0, exp.
 // Pose: keys=Joy_1,Joy_6  axes=Joy_XAxis:0.8;Joy_YAxis:-1  (applied and settled before __ready),
 // clicks=Joy_23,Joy_23 (key pulses, e.g. En1 detents), demo=1 (looping scripted demonstration).
@@ -66,7 +67,7 @@ if (q.get('grid') !== '0') {
   scene.add(grid)
 }
 
-const model = buildStickModel()
+const model = buildStickModel({ leftHand: q.get('hand') === 'left', omni: q.get('omni') === '1' })
 scene.add(model.object)
 
 let tris = 0
@@ -120,6 +121,7 @@ camera.position.set(
   target.y + Math.sin(el) * dist,
   target.z - Math.cos(az) * Math.cos(el) * dist,
 )
+if (q.has('cam')) camera.position.fromArray(q.get('cam')!.split(',').map((v) => Number(v) / 100))
 const orbit = new OrbitControls(camera, renderer.domElement)
 orbit.target.copy(target)
 orbit.enableDamping = true

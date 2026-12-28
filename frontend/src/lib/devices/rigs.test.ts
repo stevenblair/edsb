@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALL_DEVICES, DEVICES, KBM_DEVICES, deviceById, gameKey, gripKey, liveKeyOf, setActiveGamepad, setGripKey, hardwareNameWithDevice, isKnownDevice, isSupportedDevice, resolveInput, stillWanted, withoutOtherHand } from './index'
-import { RIGS, chooseHand, chooseRig, rigById, rigHasDevice, rigOfDevice, rigSituation } from './rigs'
+import { RIGS, allRigDevices, chooseHand, chooseRig, rigById, rigHasDevice, rigOfDevice, rigSituation } from './rigs'
 import { steamController2 } from './steam-controller-2'
 import { xbox360 } from './xbox360'
 import { ED_KEYBOARD_KEYS, KEYBOARD_DEVICE, MOUSE_DEVICE } from '../input/kbm-keys'
@@ -44,7 +44,7 @@ describe('rigs', () => {
     expect(rigById('pad').devices.map((d) => d.id)).toEqual(['GamePad'])
     // The Steam Controller is the same GamePad to the game, as its own rig with its own model.
     expect(rigById('steam').devices.map((d) => [d.id, d.name])).toEqual([['GamePad', 'Steam Controller']])
-    for (const d of ALL_DEVICES) expect(RIGS.filter((r) => r.devices.includes(d) || !!r.leftDevices?.includes(d)).length, d.id).toBe(1)
+    for (const d of ALL_DEVICES) expect(RIGS.filter((r) => allRigDevices(r).includes(d)).length, d.id).toBe(1)
     expect(rigOfDevice(KEYBOARD_DEVICE)?.id).toBe('kbm')
     expect(rigOfDevice('GamePad')?.id).toBe('pad')
     expect(rigHasDevice('steam', 'GamePad')).toBe(true)

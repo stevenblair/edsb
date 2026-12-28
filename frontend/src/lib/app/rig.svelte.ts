@@ -3,10 +3,10 @@
 // controller: that; else the keyboard and mouse) unless the player has switched, and it is the one
 // place the rest of the app asks "which devices are we showing?".
 import type { DeviceDef } from '../devices/types'
-import { setActiveGamepad } from '../devices'
+import { deviceById, setActiveGamepad } from '../devices'
 import { steamController2 } from '../devices/steam-controller-2'
 import { xbox360 } from '../devices/xbox360'
-import { chooseHand, chooseRig, rigById, rigSituation, type Hand, type HandChoice, type Rig, type RigId, type RigPrefs } from '../devices/rigs'
+import { chooseHand, chooseRig, hotasDevices, rigById, rigSituation, type Hand, type HandChoice, type HandEvidence, type Rig, type RigId, type RigPrefs } from '../devices/rigs'
 import { liveInput } from '../input/live.svelte'
 import { diag, inDesktopApp } from '../input/desktop'
 import { isSteamControllerName } from '../input/steampad'
@@ -72,16 +72,27 @@ class RigState {
   hand = $state<HandChoice>('auto')
   /** Devices the open bindings file uses (set by the shell when the file changes). */
   private inFile = $state.raw<ReadonlySet<string>>(new Set())
+  /** A device taken to be the one plugged in, for this session only (a development switch: `omni=left`). */
+  private pretend = $state<string | null>(null)
+  /** What the player has, as far as can be told: plugged in, and used in the open file. */
+  private readonly evidence = $derived<HandEvidence>({ connected: this.pretend ? new Set([this.pretend]) : liveInput.hotasConnected, inFile: this.inFile })
   /** The hand in effect: the choice, or what the sticks plugged in and the file say. */
-  readonly resolvedHand = $derived<Hand>(chooseHand(this.hand, { connected: liveInput.hotasConnected, inFile: this.inFile }))
+  readonly resolvedHand = $derived<Hand>(chooseHand(this.hand, this.evidence))
   /** The rig in view has a left-handed form: its own devices (a left-hand stick) or a mirror image (the mouse). */
   readonly supportsLeft = $derived(!!this.rig.leftDevices || this.rig.devices.some((d) => !!d.mirror))
   /** Lay out (and mirror) for the left hand: only where the rig in view supports it. */
   readonly leftHanded = $derived(this.resolvedHand === 'left' && this.supportsLeft)
-  /** The stick and throttle for the hand in effect (whichever rig is in view). */
-  readonly controllers = $derived<DeviceDef[]>(this.resolvedHand === 'left' ? (rigById('hotas').leftDevices ?? rigById('hotas').devices) : rigById('hotas').devices)
+  /** The stick and throttle the player has, for the hand in effect (whichever rig is in view). */
+  readonly controllers = $derived<DeviceDef[]>(hotasDevices(this.resolvedHand, this.evidence))
   /** The devices in view, left to right. */
-  readonly devices = $derived<DeviceDef[]>(this.leftHanded && this.rig.leftDevices ? this.rig.leftDevices : this.rig.devices)
+  readonly devices = $derived<DeviceDef[]>(this.id === 'hotas' ? this.controllers : this.leftHanded && this.rig.leftDevices ? this.rig.leftDevices : this.rig.devices)
+
+  /** Show the rig as if this device were the one plugged in, for this session (development switch). */
+  showDevice(id: string): void {
+    this.pretend = id
+    this.forced = 'hotas'
+    diag(`rig: as if ${deviceById(id)?.name ?? id} were plugged in (development switch) -> ${this.devices.map((d) => d.id).join(',')}`)
+  }
 
   /** Use a hand for this session without remembering it (development switch `hand=left`). */
   showHand(hand: HandChoice): void {

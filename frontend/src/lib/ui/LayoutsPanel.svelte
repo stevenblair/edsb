@@ -8,8 +8,8 @@
   import { app, keyLabel } from '../app/store.svelte'
   import { CONTEXTS, actionMeta, contextsOf } from '../catalog'
   import type { ContextId } from '../catalog/types'
-  import { resolveInput } from '../devices'
-  import { rigById } from '../devices/rigs'
+  import { deviceById, resolveInput } from '../devices'
+  import { allRigDevices, rigById } from '../devices/rigs'
   import { OPENED_ID, applyLayout, inputChanges, type InputChange, type Layout, type LayoutScope } from '../layouts'
   import { BrowserOpenURL } from '../../../wailsjs/runtime/runtime'
   import { chooseControl, frameControl } from './shell-util/interact'
@@ -25,6 +25,18 @@
     if (chosen?.id === l.id) app.cancelLayoutPreview()
     else app.previewLayout(l.id, 'all')
   }
+
+  /**
+   * Devices the chosen layout puts bindings on that are not the ones in view: it was written for
+   * other hardware (an Omni Throttle in the throttle's place, a left-hand stick), which the player
+   * should know before taking it. Their own file, put back, is never "other hardware".
+   */
+  const elsewhere = $derived.by<string[]>(() => {
+    if (!chosen || chosen.id === OPENED_ID) return []
+    const ids = new Set(Object.values(chosen.actions).flatMap((a) => a.binds.map((b) => b.device)))
+    return [...ids].filter((id) => !app.rig.has(id)).map((id) => deviceById(id)?.name ?? id)
+  })
+  const leftAlone = $derived(app.devices.filter((d) => chosen?.leaves?.includes(d.id)).map((d) => d.short.toLowerCase()))
 
   /** How many inputs each scope of the chosen layout would change, to choose between them. */
   const scopes = $derived.by<{ id: LayoutScope; label: string; hint: string; count: number }[]>(() => {
@@ -67,7 +79,7 @@
     const order = new Map<string, number>()
     let n = 0
     const r = rigById(preview.layout.rig)
-    for (const d of [...r.devices, ...(r.leftDevices ?? [])]) for (const c of d.controls) order.set(`${d.id}:${c.id}`, n++)
+    for (const d of allRigDevices(r)) for (const c of d.controls) order.set(`${d.id}:${c.id}`, n++)
     const inputOrder = (c: InputChange) => {
       const r = resolveInput(c.key)
       return r ? r.control.inputs.indexOf(r.input) * 2 + (c.key.key.startsWith('Neg_') ? 1 : 0) : 0
@@ -154,6 +166,12 @@
     </ul>
 
     {#if preview && chosen}
+      {#if elsewhere.length}
+        <p class="warnline">
+          Written for other hardware than yours: it puts bindings on the {elsewhere.join(' and the ')}.
+          {#if leftAlone.length}Bindings on your {leftAlone.join(' and ')} stay as they are.{/if}
+        </p>
+      {/if}
       <h3 class="eyebrow sh">Change</h3>
       <div class="scopes" role="group" aria-label="How much to change">
         {#each scopes as s (s.id)}

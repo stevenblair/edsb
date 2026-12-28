@@ -49,6 +49,17 @@ function restState(): Record<string, DevState> {
   }
 }
 
+/** The simulated Omni Throttles (`&simomni=left|right`), in the throttle's place. */
+export const SIM_OMNI = { left: '231D3201', right: '231D3200' } as const
+
+/**
+ * The same script with an Omni Throttle where the WinWing throttle was: `other` is the stick's own
+ * part of the script at another moment, so that the two grips do not move as one.
+ */
+export function withOmni(s: Record<string, DevState>, omni: string, other: Record<string, DevState>): Record<string, DevState> {
+  return { [SIM_STICK]: s[SIM_STICK], [omni]: other[SIM_STICK] }
+}
+
 export const LOOP_MS = 22000
 
 const between = (t: number, a: number, b: number) => t >= a && t < b
@@ -245,21 +256,30 @@ export class SimSource extends SourceEvents implements InputSource {
   private manual = false
   private wanted: string[] = []
 
-  constructor(private freeze: number | null = null) {
+  constructor(
+    private freeze: number | null = null,
+    /** An Omni Throttle's id: simulated in place of the throttle. */
+    private omni: string | null = null,
+  ) {
     super()
+    this.state = this.dress(restState(), restState())
+  }
+
+  private dress(s: Record<string, DevState>, other: Record<string, DevState>): Record<string, DevState> {
+    return this.omni ? withOmni(s, this.omni, other) : s
   }
 
   private info(): InputDeviceInfo[] {
-    return [SIM_STICK, SIM_THROTTLE]
+    return [SIM_STICK, this.omni ?? SIM_THROTTLE]
       .filter((d) => !this.wanted.length || this.wanted.includes(d))
       .map((device) => ({
         device,
-        name: device === SIM_STICK ? 'Simulated VKB Gladiator EVO' : 'Simulated WinWing Orion 2 throttle',
+        name: device === SIM_STICK ? 'Simulated VKB Gladiator EVO' : this.omni ? 'Simulated VKB Omni Throttle' : 'Simulated WinWing Orion 2 throttle',
         connected: this.running,
         buttons: 128,
         axes: Object.keys(this.state[device].axes),
         // Like the real throttle, whose descriptor has no hat switch.
-        hasPov: device === SIM_STICK,
+        hasPov: device !== SIM_THROTTLE,
       }))
   }
 
@@ -287,7 +307,8 @@ export class SimSource extends SourceEvents implements InputSource {
 
   private tick = () => {
     if (this.manual) return
-    this.state = scriptAt(now() - this.t0)
+    const t = now() - this.t0
+    this.state = this.dress(scriptAt(t), scriptAt(t + LOOP_MS / 2))
     this.emit()
   }
 
@@ -295,12 +316,12 @@ export class SimSource extends SourceEvents implements InputSource {
     this.wanted = devices
     this.running = true
     this.sigs.clear()
-    this.state = restState()
+    this.state = this.dress(restState(), restState())
     this.emit(true) // the resting state first, so rest positions are learned
     if (this.freeze !== null) {
       const n = this.freeze
       this.manual = true
-      this.state = momentState(n)
+      this.state = this.dress(momentState(n), momentState(n))
       this.emit()
     } else if (!this.manual) {
       this.t0 = now() + 600
@@ -347,7 +368,7 @@ export class SimSource extends SourceEvents implements InputSource {
     },
     moment: (n) => {
       this.takeOver()
-      this.state = momentState(n)
+      this.state = this.dress(momentState(n), momentState(n))
       this.emit()
     },
     play: () => {

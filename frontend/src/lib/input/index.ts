@@ -10,7 +10,7 @@ import { DesktopSource, inDesktopApp } from './desktop'
 import { SourceEvents } from './emitter'
 import { pageHash, pageSwitches } from '../devswitch'
 import { GamepadSource, gamepadAvailable } from './gamepad'
-import { SimSource } from './sim'
+import { SIM_OMNI, SimSource } from './sim'
 import type { InputBackendKind, InputSource, InputStatus } from './types'
 import { WebHidSource, webHidAvailable } from './webhid'
 
@@ -77,10 +77,16 @@ export function simFreeze(search: string): number | null {
   return Number.isInteger(n) && n >= 0 ? n : null
 }
 
+/** `&simomni=left|right`: an Omni Throttle in the simulated throttle's place. */
+export function simOmni(search: string): string | null {
+  const v = new URLSearchParams(search).get('simomni')
+  return v === 'left' || v === 'right' ? SIM_OMNI[v] : null
+}
+
 export function pickInputSource(env: Env = currentEnv()): InputSource {
   switch (chooseSource(env)) {
     case 'sim':
-      return new SimSource(simFreeze(env.search))
+      return new SimSource(simFreeze(env.search), simOmni(env.search))
     case 'desktop':
       return new DesktopSource()
     case 'webhid':
