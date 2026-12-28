@@ -6,6 +6,7 @@
 import { CONTEXTS } from '../catalog'
 import { parseBinds } from '../core'
 import type { BindingsDoc } from '../core/types'
+import { ALTERNATES } from '../devices'
 import { rigById, type RigId } from '../devices/rigs'
 import sampleBinds from '../../assets/sample.binds?raw'
 import { RECOMMENDED } from './data'
@@ -32,17 +33,20 @@ let original: Layout | null = null
 
 /** The author's own arrangement, as in the bundled sample bindings: always one of the choices. */
 export function originalLayout(): Layout {
-  return (original ??= layoutFromDoc(
-    parseBinds(sampleBinds),
-    {
-      id: ORIGINAL_ID,
-      name: 'Original layout',
-      summary: 'The arrangement this app was built around.',
-      description:
-        'The author’s own bindings for this stick and throttle, exactly as in the sample this app ships with: flight on the stick, thrusters on the throttle’s front hat and TDC, power on the three encoders, the gear lever for the landing gear. Choose it to go back to the default at any time.',
-    },
-    'hotas',
-  ))
+  return (original ??= {
+    ...layoutFromDoc(
+      parseBinds(sampleBinds),
+      {
+        id: ORIGINAL_ID,
+        name: 'Original layout',
+        summary: 'The arrangement this app was built around.',
+        description:
+          'The author’s own bindings for this stick and throttle, exactly as in the sample this app ships with: flight on the stick, thrusters on the throttle’s front hat and TDC, power on the three encoders, the gear lever for the landing gear. Choose it to go back to the default at any time.',
+      },
+      'hotas',
+    ),
+    leaves: ALTERNATES.map((d) => d.id),
+  })
 }
 
 /** What is in the file now, before any unsaved edits: lets any situation be put back as it was. */

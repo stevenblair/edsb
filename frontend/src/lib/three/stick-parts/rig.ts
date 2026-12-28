@@ -242,8 +242,11 @@ const clampAxis = (v: number | undefined) => (v === undefined || !Number.isFinit
  * Rig the built stick: `mm` is the millimetre root holding `base` and `grip`, `controls` the
  * model's control map. Restructures the scene graph (world poses unchanged) and returns the
  * input/animation functions.
+ *
+ * `seat` is what the grip stands on when that is not the shaft itself (the Omni Throttle's elbow):
+ * a group in `mm` holding the grip, whose own +Y is the axis the grip twists about.
  */
-export function rigStick(mm: THREE.Group, grip: THREE.Object3D, controls: Record<string, THREE.Object3D>): StickRig {
+export function rigStick(mm: THREE.Group, grip: THREE.Object3D, controls: Record<string, THREE.Object3D>, seat?: THREE.Object3D): StickRig {
   mm.updateMatrixWorld(true)
   const ctl = (id: string) => {
     const c = controls[id]
@@ -252,7 +255,7 @@ export function rigStick(mm: THREE.Group, grip: THREE.Object3D, controls: Record
   }
 
   // ---- gimbal: the shaft (stick-xy) and the whole grip tilt about the gimbal centre; the grip
-  // twists about the shaft axis inside it; the slider plate slides flat with the shaft.
+  // twists about the shaft axis (or its seat's) inside it; the slider plate slides flat with the shaft.
   const gimbal = new THREE.Group()
   gimbal.name = 'gimbal'
   gimbal.position.set(0, PIVOT.gimbalY, 0)
@@ -260,7 +263,8 @@ export function rigStick(mm: THREE.Group, grip: THREE.Object3D, controls: Record
   gimbal.updateMatrixWorld(true)
   const twist = new THREE.Group()
   twist.name = 'twist'
-  gimbal.add(twist)
+  if (seat) gimbal.attach(seat)
+  ;(seat ?? gimbal).add(twist)
   twist.updateMatrixWorld(true)
   const shaft = ctl('stick-xy')
   gimbal.attach(shaft)

@@ -4,7 +4,7 @@
 //
 // Two layers, see derive.ts: activity (what just changed: bright glow, monitor, follow, assign) and
 // state (what is held right now, including toggles resting in a position: a calm indication).
-import { CONTROLLERS, DEVICES, deviceById, resolveInput, withoutOtherHand } from '../devices'
+import { CONTROLLERS, deviceById, resolveInput, stillWanted, withoutOtherHand } from '../devices'
 import type { ControlInput, ControlKind, DeviceDef } from '../devices/types'
 import { DECISIVE, DeviceTracker, FRESH_MS, InputLog, axisAmount, isAxisBase, type StepResult } from './derive'
 import { GAMEPAD_DEVICE } from '../devices/xbox360'
@@ -113,7 +113,7 @@ const isKbm = (id: string) => id === KEYBOARD_DEVICE || id === MOUSE_DEVICE
 /** Devices the page reads itself, not the capture backend: the keyboard and mouse, and the game controller. */
 const isPageDevice = (id: string) => isKbm(id) || id === GAMEPAD_DEVICE
 
-/** A backend's status with the stick of the other hand left out of its "not connected" note. */
+/** A backend's status with the sticks and throttles the player has another of left out of its "not connected" note. */
 function tidyStatus(s: InputStatus): InputStatus {
   const present = new Set(s.devices.filter((d) => d.connected).map((d) => d.device))
   const note = withoutOtherHand(s.note, present)
@@ -304,8 +304,9 @@ export class LiveInput {
   readonly live = $derived(this.hotasLive || this.kbmOn || this.padLive || this.manualUsed)
   readonly lastEvent = $derived(this.lastId === null ? null : (this.log.find((e) => e.id === this.lastId) ?? null))
   readonly seenSummary = $derived.by<SeenSummary[]>(() =>
-    // The two sticks are one place on the desk: the left-hand one counts once it has been heard.
-    CONTROLLERS.filter((d) => DEVICES.includes(d) || this.heard.has(d.id)).map((device) => {
+    // The sticks are one place on the desk, and so are the throttles: the usual one stands for the
+    // place until another has been heard.
+    CONTROLLERS.filter((d) => this.heard.has(d.id) || stillWanted(d.id, this.heard)).map((device) => {
       const got = this.seen.get(device.id) ?? new Set<string>()
       const info = this.status.devices.find((d) => d.device === device.id)
       // POV only counts as "not reported" once the device has actually reported (its info is filled).

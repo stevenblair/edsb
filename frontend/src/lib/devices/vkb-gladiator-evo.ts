@@ -213,3 +213,61 @@ export const vkbGladiatorEvoLeft: DeviceDef = {
     'Left-hand grip (the mirror image of the right-hand one) on the same EVO base. Numbering is taken to be ' +
     'VKB\'s default profile, as on the right-hand grip; not yet confirmed on a left-hand unit.',
 }
+
+const UNCONFIRMED = "Numbering taken to be VKB's default profile, as on the right-hand Gladiator EVO; not yet confirmed on a unit."
+
+/** The same controls with every key marked as inferred: devices whose numbering nobody has checked. */
+function unconfirmed(list: DeviceControl[]): DeviceControl[] {
+  return list.map((c) => ({ ...c, verified: false, notes: `${c.notes ? `${c.notes} ` : ''}Numbering not confirmed on this device.` }))
+}
+
+/**
+ * The right-hand Gladiator NXT EVO with VKB's SEM module on its base. It has a USB id of its own, so
+ * to the game it is another device. The module's switches are not on the model.
+ */
+export const vkbGladiatorEvoSem: DeviceDef = {
+  ...vkbGladiatorEvo,
+  id: '231D0204',
+  name: 'VKB Gladiator NXT EVO SEM (right)',
+  controls: unconfirmed(controls),
+  notes: `${UNCONFIRMED} The SEM module's own switches are not shown.`,
+}
+
+/**
+ * The Omni Throttle: a Gladiator NXT EVO whose grip stands on an adapter that carries it outboard and
+ * lays it back across the base (three/stick-parts/omni.ts), held in the other hand from the stick and
+ * used as a throttle that also moves sideways and twists. Same grip and base as the stick, with USB
+ * ids of its own (231D3201 left, 231D3200 right). Its axes are named for what the hand does, since
+ * what they fly (thrust, usually) is the player's choice.
+ */
+function omniThrottle(id: string, base: DeviceDef, side: 'left' | 'right'): DeviceDef {
+  return {
+    ...base,
+    id,
+    name: `VKB Gladiator NXT EVO Omni Throttle (${side})`,
+    short: 'Omni throttle',
+    place: 'throttle',
+    controls: unconfirmed(controls).map((c, i) => {
+      // The notes are written for the right-hand grip.
+      const notes = c.part === 'grip' && side === 'left' ? otherSide(c.notes ?? '') : c.notes
+      if (controls[i].id !== 'stick-xy') return { ...c, notes }
+      return {
+        ...c,
+        name: 'Grip X/Y',
+        notes,
+        inputs: [
+          { key: 'Joy_XAxis', label: 'X (left / right)', type: 'analog', glyph: '↔' },
+          { key: 'Joy_YAxis', label: 'Y (forward / back)', type: 'analog', glyph: '↕' },
+        ],
+      }
+    }),
+    buttonMapNames: {
+      ...buttonMapNames,
+      ...nameCaseAll({ Joy_XAxis: 'Grip X (left / right)', Joy_YAxis: 'Grip Y (forward / back)', Joy_RZAxis: 'Grip Twist' }),
+    },
+    notes: `${UNCONFIRMED} The adapter's shape was measured from VKB's product photos.`,
+  }
+}
+
+export const vkbOmniThrottleLeft: DeviceDef = omniThrottle('231D3201', vkbGladiatorEvoLeft, 'left')
+export const vkbOmniThrottleRight: DeviceDef = omniThrottle('231D3200', vkbGladiatorEvo, 'right')

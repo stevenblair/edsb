@@ -196,7 +196,7 @@ function finish(): void {
  */
 export async function startOperateDemo(): Promise<void> {
   const mode = (await devParams()).get('simoperate')
-  if (mode !== '1' && mode !== 'knob' && mode !== 'lever' && mode !== 'switch') return
+  if (mode !== '1' && mode !== 'knob' && mode !== 'lever' && mode !== 'switch' && mode !== 'omni') return
   await wait(2500)
   if (mode === 'switch') {
     const keys = (re: RegExp) => [...(app.input.poses['4098BD64']?.keys ?? [])].filter((k) => re.test(k)).join(',') || 'none'
@@ -276,11 +276,13 @@ export async function startOperateDemo(): Promise<void> {
     diag('simoperate: HDG knob clicked')
     return
   }
-  const sel = { deviceId: '231D0200', controlId: 'stick-xy' }
+  // The Omni Throttle in view (`omni=left`) is worked instead of the stick with `simoperate=omni`.
+  const omni = mode === 'omni' ? app.devices.find((d) => d.place === 'throttle') : undefined
+  const sel = { deviceId: omni?.id ?? '231D0200', controlId: 'stick-xy' }
   actuate(sel, 'down', 0, 0)
   for (let k = 1; k <= 8; k++) {
     await wait(60)
     actuate(sel, 'move', k * 8, -k * 3)
   }
-  diag('simoperate: stick held over to the right')
+  diag(`simoperate: ${omni ? 'omni throttle' : 'stick'} held over to the right`)
 }

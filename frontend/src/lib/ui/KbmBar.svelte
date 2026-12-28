@@ -8,7 +8,8 @@
   import { mobile } from '../app/mobile.svelte'
   import { onMount, untrack } from 'svelte'
   import { app } from '../app/store.svelte'
-  import { devParams } from '../input/desktop'
+  import { devParams, diag } from '../input/desktop'
+  import { vkbOmniThrottleLeft, vkbOmniThrottleRight } from '../devices/vkb-gladiator-evo'
   import { startKbmDemo } from './shell-util/kbm'
 
   const input = app.input
@@ -29,12 +30,15 @@
     untrack(() => rig.noteFile(ids))
   })
 
-  // A change of rig: what was selected or framed belongs to devices that are no longer in view.
-  let shown = rig.id
+  // A change of rig, or of a device in it (another stick or throttle plugged in): what was selected
+  // or framed belongs to devices that are no longer in view.
+  const inView = () => `${rig.id}:${rig.devices.map((d) => d.id).join()}`
+  let shown = inView()
   $effect(() => {
     const id = rig.id
-    if (id === shown) return
-    shown = id
+    const now = inView()
+    if (now === shown) return
+    shown = now
     untrack(() => {
       if (app.selection && !rig.has(app.selection.deviceId)) {
         app.picking = null
@@ -42,6 +46,7 @@
       }
       app.hovered = null
       if (app.focus !== 'all') app.focus = 'all'
+      diag(`devices in view: ${now}`)
       if (id !== 'kbm' && input.kbm !== 'off') input.stopKbm()
     })
   })
@@ -69,6 +74,9 @@
       if (ship === 'mandalay' || ship === 'sidewinder') app.shipKind = ship
       const hand = p.get('hand')
       if (hand === 'left' || hand === 'right' || hand === 'auto') rig.showHand(hand)
+      // `omni=left|right` shows the rig as if that Omni Throttle were plugged in.
+      const omni = p.get('omni')
+      if (omni === 'left' || omni === 'right') rig.showDevice(omni === 'left' ? vkbOmniThrottleLeft.id : vkbOmniThrottleRight.id)
       const sim = p.get('simkbm')
       if (sim && sim !== '0') void startKbmDemo(sim === 'hold')
     })

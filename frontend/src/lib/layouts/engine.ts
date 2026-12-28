@@ -14,18 +14,21 @@ export function onRig(rig: RigId, device: string): boolean {
   return rigHasDevice(rig, device)
 }
 
+/** The devices a layout arranges: its rig's, but for those it leaves alone (Layout.leaves). */
+const arranges = (layout: Layout) => (device: string) => onRig(layout.rig, device) && !layout.leaves?.includes(device)
+
 function bindId(b: LayoutBinding): string {
   return `${triggerId({ ...b, modifiers: b.modifiers ?? [] })}${b.hold ? '|hold' : ''}`
 }
 
-/** One rig's side of an action as it stands in a document. */
-function sideOf(st: ActionState | undefined, rig: RigId): LayoutBinding[] {
+/** One side of an action as it stands in a document: its bindings on the devices `mine` takes. */
+function sideOf(st: ActionState | undefined, mine: (device: string) => boolean): LayoutBinding[] {
   if (!st || st.kind === 'setting') return []
-  if (st.kind === 'axis') return st.binding && onRig(rig, st.binding.device) ? [{ device: st.binding.device, key: st.binding.key }] : []
+  if (st.kind === 'axis') return st.binding && mine(st.binding.device) ? [{ device: st.binding.device, key: st.binding.key }] : []
   const out: LayoutBinding[] = []
   for (const slot of ['primary', 'secondary'] as Slot[]) {
     const b = st[slot]
-    if (!b || !onRig(rig, b.device)) continue
+    if (!b || !mine(b.device)) continue
     const lb: LayoutBinding = { device: b.device, key: b.key, slot }
     if (b.modifiers.length) lb.modifiers = b.modifiers.map((m) => ({ device: m.device, key: m.key }))
     if (b.hold) lb.hold = true
@@ -49,7 +52,7 @@ export function layoutFromDoc(
   for (const name of doc.order) {
     const st = doc.actions[name]
     if (st.kind === 'setting') continue
-    const a: LayoutAction = { binds: sideOf(st, rig) }
+    const a: LayoutAction = { binds: sideOf(st, (device) => onRig(rig, device)) }
     if (st.kind === 'axis') {
       a.inverted = st.inverted
       a.deadzone = st.deadzone
@@ -90,7 +93,7 @@ export function applyLayout(doc: BindingsDoc, layout: Layout, scope: LayoutScope
   const live = new Set(scopeContexts(layout, scope))
   const skipped: Skipped[] = []
   if (!live.size) return { doc, skipped }
-  const rig = layout.rig
+  const mine = arranges(layout)
   let next = doc
   for (const name of doc.order) {
     const st = doc.actions[name]
@@ -98,13 +101,13 @@ export function applyLayout(doc: BindingsDoc, layout: Layout, scope: LayoutScope
     if (!contextsOf(name).some((c) => live.has(c))) continue
     const want = layout.actions[name]
     const wantBinds = want?.binds ?? []
-    const have = sideOf(st, rig)
+    const have = sideOf(st, mine)
     // Not on the rig now, and not put there: none of this layout's business.
     if (!have.length && !wantBinds.length) continue
     const same = have.length === wantBinds.length && have.map(bindId).sort().join('\n') === wantBinds.map(bindId).sort().join('\n')
 
     if (st.kind === 'axis') {
-      if (st.binding && !onRig(rig, st.binding.device)) {
+      if (st.binding && !mine(st.binding.device)) {
         // An axis has one binding only, and this one belongs to another device.
         skipped.push({ action: name, why: 'it is on an axis of another device' })
         continue
@@ -122,7 +125,7 @@ export function applyLayout(doc: BindingsDoc, layout: Layout, scope: LayoutScope
       // Take the rig off the action, then put the layout's bindings into the free slots.
       for (const slot of ['primary', 'secondary'] as Slot[]) {
         const b = st[slot]
-        if (b && onRig(rig, b.device)) next = assignButton(next, name, slot, null)
+        if (b && mine(b.device)) next = assignButton(next, name, slot, null)
       }
       // A binding that remembers its slot goes back there when it can, so that putting a
       // captured layout back gives the file it was captured from.
