@@ -14,7 +14,7 @@ a public issue.
 
 Windows, [Go](https://go.dev/dl/) 1.26 or later, [Node](https://nodejs.org/) 24 and the
 [Wails v2 CLI](https://wails.io/docs/gettingstarted/installation)
-(`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.3`).
+(`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.4`).
 
 ```
 scripts\build.ps1          # build\bin\ed-hotas.exe and frontend\dist-web
