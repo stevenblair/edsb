@@ -7,6 +7,9 @@ rotatable 3D model of the user's HOTAS. First supported hardware only:
 |---|---|---|
 | Stick (right hand) | VKB Gladiator EVO / NXT EVO, right | `231D0200` |
 | Throttle (left hand) | WinWing Orion Throttle Base II + F15EX handles L+R | `4098BD64` |
+| Stick, left hand | VKB Gladiator NXT EVO, left | `231D0201` |
+| Stick with SEM module | VKB Gladiator NXT EVO SEM, right (numbering unconfirmed) | `231D0204` |
+| Omni Throttle | VKB Gladiator NXT EVO OT, left / right (numbering unconfirmed) | `231D3201` / `231D3200` |
 
 ## Safety rules for development
 
@@ -228,6 +231,15 @@ and later other games, are meant to be entries there; code asks for the rig in v
   its grip (`LEFT_GRIP_MIRROR` in `three/stick.ts` swaps hat Right/Left back). The keyboard and
   mouse rig mirrors the mouse instead (`DeviceDef.mirror`, `three/mirror.ts`). Automatic picks
   left when only the left-hand stick is plugged in, or the file uses it and not the right-hand one.
+- **Which stick and throttle** (`hotasDevices` in `rigs.ts`, `rig.controllers`): `ALTERNATES`
+  (`devices/index.ts`) are devices that stand in for one of the usual two: the SEM stick, and the
+  Omni Throttle for either hand. In each place the one plugged in is shown, else the one the file
+  uses, else the usual one. An Omni Throttle is a stick by role and model with
+  `DeviceDef.place: 'throttle'`, which is what the viewer orders by. `ONE_OF` groups what a player
+  has one of, for "not connected" and the browser's chooser. The built-in layouts name the usual two
+  only, so they carry `Layout.leaves`: applying one never touches an alternate's bindings.
+  `omni=left|right` shows the rig as if that Omni Throttle were plugged in (`simoperate=omni` works
+  it); on a page, `siminput=1&simomni=left|right` simulates one.
 - **Development switches** (honoured on the Vite dev server and on pages served from localhost; the
   hosted site ignores all but `sample` and `liveforce`, see `src/lib/devswitch.ts`): `?rig=kbm|hotas` puts a rig in view for the session, `?hand=left|right|auto` uses that hand for the session (Settings → 3D view → Hand
   is the saved choice); `?simkbm=1`

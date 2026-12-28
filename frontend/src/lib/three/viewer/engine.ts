@@ -183,7 +183,8 @@ export class ViewerEngine {
     this.placed = []
     // Throttle on the pilot's left (-X), stick on the right; keyboard on the left, mouse on the
     // right. Left-handed, the hand-held device goes on the left instead.
-    const side = (d: DeviceEntry) => (d.def.role === 'throttle' || d.def.role === 'keyboard' ? 0 : d.def.role === 'stick' || d.def.role === 'mouse' ? 2 : 1)
+    // An Omni Throttle is a stick in the throttle's place (DeviceDef.place).
+    const side = (d: DeviceEntry) => (d.def.place === 'throttle' || d.def.role === 'throttle' || d.def.role === 'keyboard' ? 0 : d.def.role === 'stick' || d.def.role === 'mouse' ? 2 : 1)
     const rank = (d: DeviceEntry) => (this.leftHanded ? 2 - side(d) : side(d))
     const ordered = [...list].sort((a, b) => rank(a) - rank(b))
     const boxes: THREE.Box3[] = []

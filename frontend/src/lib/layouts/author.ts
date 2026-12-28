@@ -12,7 +12,7 @@
 import { actionMeta } from '../catalog'
 import type { ContextId } from '../catalog/types'
 import { halfAxisKeys } from '../core'
-import { DEVICES } from '../devices'
+import { ALTERNATES, DEVICES } from '../devices'
 import type { Layout, LayoutAction, LayoutBinding, LayoutSource } from './types'
 
 const DEVICE: Record<string, string> = { S: '231D0200', T: '4098BD64' }
@@ -90,5 +90,6 @@ export function defineLayout(spec: LayoutSpec): Layout {
     sources: spec.sources,
     covers: Object.keys(spec.situations) as ContextId[],
     actions,
+    leaves: ALTERNATES.map((d) => d.id),
   }
 }

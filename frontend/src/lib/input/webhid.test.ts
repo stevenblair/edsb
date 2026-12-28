@@ -69,7 +69,9 @@ class FakeHid extends EventTarget {
   async getDevices() {
     return [this.dev]
   }
-  async requestDevice() {
+  asked: number[] = []
+  async requestDevice(o: { filters: { productId: number }[] }) {
+    this.asked = [...new Set(o.filters.map((f) => f.productId))]
     return []
   }
 }
@@ -121,5 +123,14 @@ describe('WebHidSource', () => {
 
     await src.stop()
     expect(dev.opened).toBe(false)
+  })
+
+  it('offers every throttle in the chooser while none is granted, and no second stick', async () => {
+    const hid = new FakeHid(dev)
+    vi.stubGlobal('navigator', { hid, userActivation: { isActive: true } })
+    const src = new WebHidSource()
+    await src.start(['4098BD64', '231D0200', '231D0201', '231D0204', '231D3201', '231D3200'])
+    expect(hid.asked).toEqual([0xbd64, 0x3201, 0x3200])
+    await src.stop()
   })
 })

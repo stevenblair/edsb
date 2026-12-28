@@ -2,7 +2,7 @@
 // keyboard and mouse, or a game controller. The rest of the app asks for "the rig in view" instead
 // of naming devices, so further rigs (other controllers, other games) are an entry here rather
 // than a change everywhere.
-import { DEVICES, KBM_DEVICES, LEFT_DEVICES, PAD_DEVICES, STEAM_DEVICES } from './index'
+import { ALTERNATES, CONTROLLERS, DEVICES, KBM_DEVICES, LEFT_DEVICES, PAD_DEVICES, STEAM_DEVICES } from './index'
 import type { DeviceDef } from './types'
 
 export type RigId = 'hotas' | 'kbm' | 'pad' | 'steam'
@@ -24,6 +24,8 @@ export interface Rig {
    * Without it, left-handed shows the same devices, mirrored where they have a mirror table.
    */
   leftDevices?: DeviceDef[]
+  /** Devices that take the place of one of those when they are what the player has (hotasDevices). */
+  alternates?: DeviceDef[]
   /**
    * How its inputs reach the app: 'controllers' are read by the capture backends (desktop, WebHID,
    * Gamepad); 'page' devices by the page's own key and pointer events, captured on request;
@@ -42,6 +44,7 @@ export const RIGS: readonly Rig[] = [
     phraseOr: 'stick or throttle',
     devices: DEVICES,
     leftDevices: LEFT_DEVICES,
+    alternates: ALTERNATES,
     input: 'controllers',
   },
   { id: 'kbm', name: 'Keyboard and mouse', short: 'Keyboard & mouse', phrase: 'keyboard and mouse', phraseOr: 'keyboard or mouse', devices: KBM_DEVICES, input: 'page' },
@@ -54,21 +57,25 @@ export function rigById(id: string): Rig {
   return RIGS.find((r) => r.id === id) ?? RIGS[0]
 }
 
-/** Whether a device is one of the rig's (either hand). */
+/** Every device that can be part of the rig: either hand's, and those that stand in for one. */
+export function allRigDevices(r: Rig): DeviceDef[] {
+  return [...new Set([...r.devices, ...(r.leftDevices ?? []), ...(r.alternates ?? [])])]
+}
+
+/** Whether a device is one of the rig's (either hand, or one that stands in for another). */
 export function rigHasDevice(rig: RigId, deviceId: string): boolean {
-  const r = rigById(rig)
-  return [...r.devices, ...(r.leftDevices ?? [])].some((d) => d.id === deviceId)
+  return allRigDevices(rigById(rig)).some((d) => d.id === deviceId)
 }
 
 /** The first rig a device belongs to, if any (the game's "GamePad" is in two: the Xbox pad's first). */
 export function rigOfDevice(deviceId: string): Rig | undefined {
-  return RIGS.find((r) => [...r.devices, ...(r.leftDevices ?? [])].some((d) => d.id === deviceId))
+  return RIGS.find((r) => allRigDevices(r).some((d) => d.id === deviceId))
 }
 
 export type Hand = 'right' | 'left'
 export type HandChoice = Hand | 'auto'
 
-/** What the hardware and the file say about the player's hand: which stick is there. */
+/** What the hardware and the file say about what the player has: which stick and throttle are there. */
 export interface HandEvidence {
   /** Controllers plugged in now (ED ids). */
   connected: ReadonlySet<string>
@@ -76,18 +83,47 @@ export interface HandEvidence {
   inFile: ReadonlySet<string>
 }
 
+/** The devices that can stand in the stick's and in the throttle's place, the usual one first. */
+const sticks = (hand: Hand) => CONTROLLERS.filter((d) => d.role === 'stick' && !d.place && (d.hand === 'left') === (hand === 'left'))
+const omnis = (hand: Hand) => CONTROLLERS.filter((d) => d.place === 'throttle' && (d.hand === 'left') === (hand === 'left'))
+const throttles = () => CONTROLLERS.filter((d) => d.role === 'throttle' || d.place === 'throttle')
+
 /**
  * The hand to show. A choice in Settings wins. Automatic goes by the stick: a left-hand stick
- * plugged in (and no right-hand one) means left; failing that, the bindings file using only the
- * left-hand stick means left; anything else is right.
+ * plugged in (and no right-hand one) means left. With no stick to tell by, an Omni Throttle plugged
+ * in is held in the other hand. Failing that, the bindings file is asked the same two questions;
+ * anything else is right.
  */
-export function chooseHand(choice: HandChoice, e: HandEvidence, left: DeviceDef = LEFT_DEVICES[0], right: DeviceDef = DEVICES[1]): Hand {
+export function chooseHand(choice: HandChoice, e: HandEvidence): Hand {
   if (choice !== 'auto') return choice
-  const l = left.id
-  const r = right.id
-  if (e.connected.has(l) !== e.connected.has(r)) return e.connected.has(l) ? 'left' : 'right'
-  if (e.inFile.has(l) && !e.inFile.has(r)) return 'left'
+  for (const ids of [e.connected, e.inFile]) {
+    const has = (list: DeviceDef[]) => list.some((d) => ids.has(d.id))
+    const l = has(sticks('left'))
+    const r = has(sticks('right'))
+    // The file using both sticks, or both being plugged in, says nothing either way.
+    if (l !== r) return l ? 'left' : 'right'
+    const omniL = has(omnis('left'))
+    const omniR = has(omnis('right'))
+    if (!l && omniL !== omniR) return omniR ? 'left' : 'right'
+  }
   return 'right'
+}
+
+/**
+ * The stick and throttle to show for a hand, left to right: in each place the one that is plugged
+ * in; where none is (or several are), the one the bindings file uses; else the usual one.
+ */
+export function hotasDevices(hand: Hand, e: HandEvidence): DeviceDef[] {
+  const pick = (list: DeviceDef[]) => {
+    const there = list.filter((d) => e.connected.has(d.id))
+    const from = there.length ? there : list
+    return from.find((d) => e.inFile.has(d.id)) ?? from[0]
+  }
+  const stick = pick(sticks(hand))
+  const throttle = pick(throttles())
+  const usual = hand === 'left' ? LEFT_DEVICES : DEVICES
+  if (usual.includes(stick) && usual.includes(throttle)) return usual
+  return hand === 'left' ? [stick, throttle] : [throttle, stick]
 }
 
 /** The player's own pick of rig for each of the three situations. */

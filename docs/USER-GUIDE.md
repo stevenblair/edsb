@@ -112,6 +112,10 @@ Everything the app does, in more detail than the README. For building and contri
   VKB stick on the left and the throttle on the right, and the mouse on the left of the keyboard as
   its mirror image. Automatic picks left when only the left-hand stick is plugged in, or when it is
   the stick the bindings file uses. Bindings are never changed by this.
+- VKB Omni Throttle (Gladiator NXT EVO OT, left or right hand): shown in the throttle's place, beside
+  the stick, when it is plugged in, or when nothing is and your bindings use it. With two throttles
+  plugged in, the one your bindings use is shown. The built-in layouts are written for the WinWing
+  throttle: they leave the Omni Throttle's bindings alone, and the list says so before you take one.
 
 Bindings on a device the app has no model of are shown and preserved, not edited.
 
@@ -157,6 +161,11 @@ may read. Add `?liveforce=gamepad` to try the Gamepad API fallback other browser
 - Throttle base numbering is confirmed by WinWing's Throttle Base II manual. Grip numbering
   follows a community template and is not confirmed on a physical unit. On the stick base,
   Joy_23-26 (Sw1 / En1) are unconfirmed for the EVO base.
+- The Omni Throttle and the Gladiator with a SEM module were added from their USB ids, without a unit
+  to test on. Their buttons and axes are taken to be numbered like the right-hand Gladiator EVO's
+  and are marked as unconfirmed; **Help → Check hardware** shows what yours sends. The Omni
+  Throttle's model stands upright, without the adapter that leans the grip forward; the SEM module's
+  switches are not shown; and the light settings do not reach either device.
 - Live input on the website without WebHID falls back to the browser Gamepad API, which reports
   at most about 32 buttons per device and no hat directions, so most of the throttle's higher
   buttons will not register there. The desktop app and Chrome/Edge read every button.
