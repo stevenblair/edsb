@@ -126,7 +126,7 @@ describe('the hand', () => {
     expect(left.controls.map((c) => c.inputs.map((i) => i.key))).toEqual(right.controls.map((c) => c.inputs.map((i) => i.key)))
     expect(left.controls.filter((c) => c.part === 'grip').every((c) => c.verified === false)).toBe(true)
     expect(left.controls.find((c) => c.id === 'hat-c1')!.notes).toMatch(/right \(thumb\) side/)
-    expect(hardwareNameWithDevice({ device: L, key: 'Joy_3' })).toBe('Stick · A2 red button')
+    expect(hardwareNameWithDevice({ device: L, key: 'Joy_3' })).toBe('Left stick · A2 red button')
   })
 })
 

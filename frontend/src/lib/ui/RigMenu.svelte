@@ -30,6 +30,9 @@
   )
   const items = $derived<MenuItem[]>([
     ...rigItems,
+    ...(rig.id === 'hotas'
+      ? [{ id: 'devices', label: 'Choose your devices…', separator: true, title: 'Say which stick or throttle is in each hand' }]
+      : []),
     ...focusOptions.map((f, i) => ({
       id: `focus:${f.id}`,
       label: f.id === 'all' ? 'Frame both' : `Frame the ${f.label.toLowerCase()}`,
@@ -40,6 +43,10 @@
 
   function onselect(id: string) {
     if (id.startsWith('focus:')) app.focus = id.slice(6)
+    else if (id === 'devices') {
+      app.settingsTab = 'devices'
+      app.dialog = 'settings'
+    }
     else rig.choose(id as RigId)
   }
 </script>

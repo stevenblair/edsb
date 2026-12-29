@@ -43,6 +43,16 @@ function extraAttrs(orig: XElement | undefined, modelled: readonly string[]): st
 }
 const KEY_ATTRS = ['Device', 'Key'] as const
 
+/**
+ * The same for an element that names a key. `DeviceIndex` says which of several devices with one id
+ * the key is on (the game writes it for a stick split into virtual controllers), so it goes when the
+ * key is another one: kept, it would send the new key to the wrong device.
+ */
+function keyExtraAttrs(orig: XElement | undefined, k: KeyRef | null): string {
+  const same = !!k && !!orig && attr(orig, 'Device') === k.device && attr(orig, 'Key') === k.key
+  return extraAttrs(orig, same ? KEY_ATTRS : [...KEY_ATTRS, 'DeviceIndex'])
+}
+
 /** Indentation of the line an offset sits on, if only whitespace precedes it; else the fallback. */
 function indentAt(src: string, offset: number, fallback: string): string {
   let s = offset
@@ -62,6 +72,8 @@ function renderContainer(
   orig: XElement | undefined,
   indent: string,
   ctx: Ctx,
+  // A slot's Device and Key are put on by renderSlot; anything else the element had is kept.
+  attrs = extraAttrs(orig, KEY_ATTRS),
 ): string {
   const childIndent = indent + '\t'
   const parts: string[] = []
@@ -92,17 +104,16 @@ function renderContainer(
     }
   }
   emitUpTo(known.length)
-  // A slot's Device and Key are put on by renderSlot; anything else the element had is kept.
-  const open = name + extraAttrs(orig, KEY_ATTRS)
+  const open = name + attrs
   if (!parts.length) return `<${open} />`
   return `<${open}>${parts.map((p) => ctx.eol + childIndent + p).join('')}${ctx.eol}${indent}</${name}>`
 }
 
 function renderSlot(tag: string, b: ButtonBinding | null, orig: XElement | undefined, indent: string, ctx: Ctx): string {
-  if (!b) return `<${tag} ${keyAttrs(null)}${extraAttrs(orig, KEY_ATTRS)} />`
+  if (!b) return `<${tag} ${keyAttrs(null)}${keyExtraAttrs(orig, null)} />`
   const head = `${tag} ${keyAttrs(b)}`
   const hasExtra = b.modifiers.length > 0 || b.hold !== undefined || (orig?.children.some((c) => c.type !== 'text') ?? false)
-  if (!hasExtra) return `<${head}${extraAttrs(orig, KEY_ATTRS)} />`
+  if (!hasExtra) return `<${head}${keyExtraAttrs(orig, b)} />`
   let mi = 0
   const body = renderContainer(
     tag,
@@ -116,6 +127,7 @@ function renderSlot(tag: string, b: ButtonBinding | null, orig: XElement | undef
     orig,
     indent,
     ctx,
+    keyExtraAttrs(orig, b),
   )
   // renderContainer opened with <tag>; put the attributes back on the start tag.
   return body.replace(new RegExp(`^<${tag}(?=[ />])`), `<${head}`)
@@ -133,8 +145,8 @@ function renderAction(st: ActionState, orig: XElement | undefined, indent: strin
     return renderContainer(
       name,
       AXIS_CHILDREN,
-      (t) => {
-        if (t === 'Binding') return `<Binding ${keyAttrs(st.binding)} />`
+      (t, el) => {
+        if (t === 'Binding') return `<Binding ${keyAttrs(st.binding)}${keyExtraAttrs(el, st.binding)} />`
         if (t === 'Inverted') return `<Inverted Value="${st.inverted ? 1 : 0}" />`
         return `<Deadzone Value="${formatDeadzone(st.deadzone)}" />`
       },

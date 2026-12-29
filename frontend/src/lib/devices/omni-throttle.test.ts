@@ -80,7 +80,7 @@ describe('which stick and throttle are shown', () => {
     const there = new Set([STICK, OMNI_L])
     expect(CONTROLLERS.filter((d) => !there.has(d.id) && stillWanted(d.id, there))).toEqual([])
     // With no throttle there, the browser's chooser offers all of them.
-    expect(alternativesTo(WINWING)).toEqual([WINWING, OMNI_L, OMNI_R])
+    expect(alternativesTo(WINWING).slice(0, 3)).toEqual([WINWING, OMNI_L, OMNI_R])
   })
 })
 

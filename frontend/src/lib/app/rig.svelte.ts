@@ -6,7 +6,7 @@ import type { DeviceDef } from '../devices/types'
 import { deviceById, setActiveGamepad } from '../devices'
 import { steamController2 } from '../devices/steam-controller-2'
 import { xbox360 } from '../devices/xbox360'
-import { chooseHand, chooseRig, hotasDevices, rigById, rigSituation, type Hand, type HandChoice, type HandEvidence, type Rig, type RigId, type RigPrefs } from '../devices/rigs'
+import { chooseHand, chooseRig, devicesForHand, handOfPicks, hotasDevices, rigById, rigSituation, type DevicePicks, type Hand, type HandChoice, type HandEvidence, type Rig, type RigId, type RigPrefs } from '../devices/rigs'
 import { liveInput } from '../input/live.svelte'
 import { diag, inDesktopApp } from '../input/desktop'
 import { isSteamControllerName } from '../input/steampad'
@@ -27,6 +27,10 @@ class RigState {
     if (p.rigPad) this.prefs.pad = p.rigPad
     if (p.rigDisconnected) this.prefs.disconnected = p.rigDisconnected
     if (p.hand === 'left' || p.hand === 'right' || p.hand === 'auto') this.hand = p.hand
+    for (const side of ['left', 'right'] as const) {
+      const id = p[`${side}Device`]
+      if (typeof id === 'string' && devicesForHand(side).some((d) => d.id === id)) this.picks[side] = id
+    }
     // Never seen before. A first visit to the website has not been given any device yet, so it
     // opens on the keyboard and mouse; anywhere else (the desktop app, which is installed by
     // someone with a stick and throttle, or no page at all) it opens on the controllers.
@@ -76,20 +80,50 @@ class RigState {
   private pretend = $state<string | null>(null)
   /** What the player has, as far as can be told: plugged in, and used in the open file. */
   private readonly evidence = $derived<HandEvidence>({ connected: this.pretend ? new Set([this.pretend]) : liveInput.hotasConnected, inFile: this.inFile })
-  /** The hand in effect: the choice, or what the sticks plugged in and the file say. */
-  readonly resolvedHand = $derived<Hand>(chooseHand(this.hand, this.evidence))
+  /** The device the player says is in each hand, whatever is detected (Settings, Devices). Persisted. */
+  picks = $state<DevicePicks>({})
+  /** The hand in effect: what the picked devices mean, else the choice, or what the sticks plugged in and the file say. */
+  readonly resolvedHand = $derived<Hand>(handOfPicks(this.picks) ?? chooseHand(this.hand, this.evidence))
   /** The rig in view has a left-handed form: its own devices (a left-hand stick) or a mirror image (the mouse). */
   readonly supportsLeft = $derived(!!this.rig.leftDevices || this.rig.devices.some((d) => !!d.mirror))
   /** Lay out (and mirror) for the left hand: only where the rig in view supports it. */
   readonly leftHanded = $derived(this.resolvedHand === 'left' && this.supportsLeft)
   /** The stick and throttle the player has, for the hand in effect (whichever rig is in view). */
-  readonly controllers = $derived<DeviceDef[]>(hotasDevices(this.resolvedHand, this.evidence))
+  readonly controllers = $derived<DeviceDef[]>(hotasDevices(this.resolvedHand, this.evidence, this.picks))
   /** The devices in view, left to right. */
   readonly devices = $derived<DeviceDef[]>(this.id === 'hotas' ? this.controllers : this.leftHanded && this.rig.leftDevices ? this.rig.leftDevices : this.rig.devices)
+
+  /** The device automatic gives a side, with the other side as it is. */
+  detected(side: Hand): DeviceDef {
+    const others: DevicePicks = { ...this.picks, [side]: undefined }
+    const hand = handOfPicks(others) ?? chooseHand(this.hand, this.evidence)
+    return hotasDevices(hand, this.evidence, others)[side === 'left' ? 0 : 1]
+  }
+
+  /** Whether a device is plugged in now. */
+  plugged(id: string): boolean {
+    return this.evidence.connected.has(id)
+  }
+
+  /** The player says which device is in a hand; null goes back to automatic. Puts the stick and throttle in view. */
+  setDevice(side: Hand, id: string | null): void {
+    const other: Hand = side === 'left' ? 'right' : 'left'
+    const picks: DevicePicks = { ...this.picks, [side]: id ?? undefined }
+    // The one throttle that fits either hand is only in one of them.
+    if (id && picks[other] === id) picks[other] = undefined
+    this.picks = picks
+    // The devices say which hand has the stick: a fixed Hand setting that says otherwise gives way.
+    const means = handOfPicks(picks)
+    if (means && this.hand !== 'auto' && this.hand !== means) this.hand = 'auto'
+    writePrefs({ leftDevice: picks.left ?? '', rightDevice: picks.right ?? '', hand: this.hand })
+    if (id) this.choose('hotas')
+    diag(`devices: ${side} hand ${id ? (deviceById(id)?.name ?? id) : 'automatic'} -> ${this.controllers.map((d) => d.id).join(',')}`)
+  }
 
   /** Show the rig as if this device were the one plugged in, for this session (development switch). */
   showDevice(id: string): void {
     this.pretend = id
+    this.picks = {}
     this.forced = 'hotas'
     diag(`rig: as if ${deviceById(id)?.name ?? id} were plugged in (development switch) -> ${this.devices.map((d) => d.id).join(',')}`)
   }
@@ -103,7 +137,10 @@ class RigState {
   setHand(hand: HandChoice): void {
     if (hand === this.hand) return
     this.hand = hand
-    writePrefs({ hand })
+    // Picked devices that put the stick in the other hand give way to the newer choice.
+    const means = handOfPicks(this.picks)
+    if (hand !== 'auto' && means && means !== hand) this.picks = {}
+    writePrefs({ hand, leftDevice: this.picks.left ?? '', rightDevice: this.picks.right ?? '' })
     diag(`hand: ${hand} -> ${this.resolvedHand}`)
   }
 

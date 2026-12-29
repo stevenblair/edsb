@@ -9,6 +9,7 @@
   import { onMount, untrack } from 'svelte'
   import { app } from '../app/store.svelte'
   import { devParams, diag } from '../input/desktop'
+  import { isSupportedDevice } from '../devices'
   import { vkbOmniThrottleLeft, vkbOmniThrottleRight } from '../devices/vkb-gladiator-evo'
   import { startKbmDemo } from './shell-util/kbm'
 
@@ -77,6 +78,9 @@
       // `omni=left|right` shows the rig as if that Omni Throttle were plugged in.
       const omni = p.get('omni')
       if (omni === 'left' || omni === 'right') rig.showDevice(omni === 'left' ? vkbOmniThrottleLeft.id : vkbOmniThrottleRight.id)
+      // `device=231D0138` does the same for any stick or throttle, by its id.
+      const device = p.get('device')?.toUpperCase()
+      if (device && isSupportedDevice(device)) rig.showDevice(device)
       const sim = p.get('simkbm')
       if (sim && sim !== '0') void startKbmDemo(sim === 'hold')
     })

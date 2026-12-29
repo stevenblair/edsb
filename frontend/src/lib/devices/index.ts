@@ -5,6 +5,7 @@ import type { ControlInput, DeviceControl, DeviceDef } from './types'
 import { keyboard } from './keyboard'
 import { mouse } from './mouse'
 import { vkbGladiatorEvo, vkbGladiatorEvoLeft, vkbGladiatorEvoSem, vkbOmniThrottleLeft, vkbOmniThrottleRight } from './vkb-gladiator-evo'
+import { STECS_DEVICES } from './vkb-stecs'
 import { winwingOrion2F15ex } from './winwing-orion2-f15ex'
 import { GRIPS, steamController2, type GripId } from './steam-controller-2'
 import { xbox360 } from './xbox360'
@@ -20,10 +21,11 @@ export const LEFT_DEVICES: DeviceDef[] = [vkbGladiatorEvoLeft, winwingOrion2F15e
 
 /**
  * Devices that take the place of one of those when they are what the player has (rigs.ts,
- * `hotasDevices`): the stick with a SEM module, and the Omni Throttle for either hand. The built-in
- * layouts are not written for them and leave them alone (Layout.leaves).
+ * `hotasDevices`): the stick with a SEM module, the Omni Throttle for either hand, and the STECS
+ * throttles. The built-in layouts are not written for them and leave them
+ * alone (Layout.leaves).
  */
-export const ALTERNATES: DeviceDef[] = [vkbGladiatorEvoSem, vkbOmniThrottleLeft, vkbOmniThrottleRight]
+export const ALTERNATES: DeviceDef[] = [vkbGladiatorEvoSem, vkbOmniThrottleLeft, vkbOmniThrottleRight, ...STECS_DEVICES]
 
 /** Every controller the app knows (the sticks and the throttles): what live input looks for. */
 export const CONTROLLERS: DeviceDef[] = [winwingOrion2F15ex, vkbGladiatorEvo, vkbGladiatorEvoLeft, ...ALTERNATES]
@@ -46,7 +48,7 @@ export const ALL_DEVICES: DeviceDef[] = [...CONTROLLERS, ...KBM_DEVICES, ...PAD_
  */
 export const ONE_OF: readonly (readonly string[])[] = [
   [vkbGladiatorEvo.id, vkbGladiatorEvoLeft.id, vkbGladiatorEvoSem.id],
-  [winwingOrion2F15ex.id, vkbOmniThrottleLeft.id, vkbOmniThrottleRight.id],
+  [winwingOrion2F15ex.id, vkbOmniThrottleLeft.id, vkbOmniThrottleRight.id, ...STECS_DEVICES.map((d) => d.id)],
 ]
 
 /** The devices that would do in place of `id`, itself first: what to offer when it is missing. */

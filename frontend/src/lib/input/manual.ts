@@ -181,7 +181,8 @@ export class ManualDrag {
           control.kind === 'ministick' ||
           def.role === 'gamepad' ||
           def.role === 'mouse' ||
-          (def.role === 'stick' && /^Joy_(X|Y|RZ)Axis$/.test(a.key))
+          (def.role === 'stick' && /^Joy_(X|Y|RZ)Axis$/.test(a.key)) ||
+          !!def.sprungAxes?.includes(a.key)
         const dir = pull ? undefined : t.screen?.[a.key]
         this.axes.push({ key: a.key, along: pull ? 'pull' : across ? 'x' : 'y', sign, sprung, dir })
         this.start[a.key] = sprung ? 0 : (at[a.key] ?? (control.kind === 'lever' ? 1 : 0))
@@ -195,9 +196,10 @@ export class ManualDrag {
     } else if (dirSet && !this.turn) this.dirs = dirSet
     this.centre = digital.find((i) => !dirOf(i.label, i.glyph) && isCentre(i.label, i.glyph))?.key ?? null
     // A switch that stays put (not one the notes call momentary or self-centring), with its
-    // positions marked ↑ · ↓ (a toggle) or ↷ · ↶ (a rotary switch): stepped through by dragging.
+    // positions marked ↑ · ↓ (a toggle), ↷ · ↶ (a rotary switch) or numbered (one with more than
+    // three, 1 being the anticlockwise end): stepped through by dragging.
     if (control.kind === 'switch' && !/momentary|auto-centr|self-centr|spring/i.test(control.notes ?? '')) {
-      const end = (g?: string) => (g === '↑' || g === '↷' ? 0 : g === '·' ? 1 : g === '↓' || g === '↶' ? 2 : -1)
+      const end = (g?: string) => (g === '↑' || g === '↷' ? 0 : g === '·' ? 1 : g === '↓' || g === '↶' ? 2 : /^[1-9]$/.test(g ?? '') ? 10 - Number(g) : -1)
       const pos = digital.filter((i) => end(i.glyph) >= 0).sort((a, b) => end(a.glyph) - end(b.glyph))
       if (pos.length >= 2) {
         this.positions = pos.map((i) => i.key)

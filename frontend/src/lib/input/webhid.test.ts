@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { HidCollectionLike, HidReportItemLike } from './hid-decode'
 import type { InputSnapshot } from './types'
+import { STECS_DEVICES } from '../devices/vkb-stecs'
 import { WebHidSource } from './webhid'
 
 // A stand-in for navigator.hid with one already-granted stick, so the source can be driven end to
@@ -130,7 +131,9 @@ describe('WebHidSource', () => {
     vi.stubGlobal('navigator', { hid, userActivation: { isActive: true } })
     const src = new WebHidSource()
     await src.start(['4098BD64', '231D0200', '231D0201', '231D0204', '231D3201', '231D3200'])
-    expect(hid.asked).toEqual([0xbd64, 0x3201, 0x3200])
+    expect(hid.asked.slice(0, 3)).toEqual([0xbd64, 0x3201, 0x3200])
+    expect(hid.asked).toHaveLength(3 + STECS_DEVICES.length)
+    for (const id of [0x0200, 0x0201, 0x0204]) expect(hid.asked).not.toContain(id)
     await src.stop()
   })
 })

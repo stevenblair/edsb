@@ -85,13 +85,14 @@ export interface HandEvidence {
 
 /** The devices that can stand in the stick's and in the throttle's place, the usual one first. */
 const sticks = (hand: Hand) => CONTROLLERS.filter((d) => d.role === 'stick' && !d.place && (d.hand === 'left') === (hand === 'left'))
-const omnis = (hand: Hand) => CONTROLLERS.filter((d) => d.place === 'throttle' && (d.hand === 'left') === (hand === 'left'))
+/** Throttles made for one hand: an Omni Throttle, or a STECS. */
+const handed = (hand: Hand) => CONTROLLERS.filter((d) => (d.place === 'throttle' ? (d.hand ?? 'right') === hand : d.role === 'throttle' && d.hand === hand))
 const throttles = () => CONTROLLERS.filter((d) => d.role === 'throttle' || d.place === 'throttle')
 
 /**
  * The hand to show. A choice in Settings wins. Automatic goes by the stick: a left-hand stick
- * plugged in (and no right-hand one) means left. With no stick to tell by, an Omni Throttle plugged
- * in is held in the other hand. Failing that, the bindings file is asked the same two questions;
+ * plugged in (and no right-hand one) means left. With no stick to tell by, a throttle made for one
+ * hand (an Omni Throttle, a STECS) is held in the other. Failing that, the bindings file is asked the same two questions;
  * anything else is right.
  */
 export function chooseHand(choice: HandChoice, e: HandEvidence): Hand {
@@ -102,18 +103,42 @@ export function chooseHand(choice: HandChoice, e: HandEvidence): Hand {
     const r = has(sticks('right'))
     // The file using both sticks, or both being plugged in, says nothing either way.
     if (l !== r) return l ? 'left' : 'right'
-    const omniL = has(omnis('left'))
-    const omniR = has(omnis('right'))
-    if (!l && omniL !== omniR) return omniR ? 'left' : 'right'
+    const throttleL = has(handed('left'))
+    const throttleR = has(handed('right'))
+    if (!l && throttleL !== throttleR) return throttleR ? 'left' : 'right'
   }
   return 'right'
 }
 
+/** The devices the player says are in each hand (ED ids). Absent: whatever the hardware and the file say. */
+export interface DevicePicks {
+  left?: string
+  right?: string
+}
+
+/** What can be in a hand: the sticks made for it, then the throttles that are not made for the other. */
+export function devicesForHand(hand: Hand): DeviceDef[] {
+  return [...sticks(hand), ...throttles().filter((d) => !d.hand || d.hand === hand)]
+}
+
+/** A pick that names a device this hand can hold (a saved one may be from another version). */
+const picked = (picks: DevicePicks, side: Hand) => devicesForHand(side).find((d) => d.id === picks[side])
+
+/** The hand the picks mean: the one with the stick, or the one without the throttle. Null: they do not say. */
+export function handOfPicks(picks: DevicePicks): Hand | null {
+  const isStick = (d?: DeviceDef) => !!d && d.role === 'stick' && !d.place
+  const [l, r] = [picked(picks, 'left'), picked(picks, 'right')]
+  if (isStick(r)) return 'right'
+  if (isStick(l)) return 'left'
+  return l ? 'right' : r ? 'left' : null
+}
+
 /**
- * The stick and throttle to show for a hand, left to right: in each place the one that is plugged
+ * The stick and throttle to show for a hand, left to right. A device the player has picked for a side
+ * is there whatever is plugged in; the rest is worked out: in each place the one that is plugged
  * in; where none is (or several are), the one the bindings file uses; else the usual one.
  */
-export function hotasDevices(hand: Hand, e: HandEvidence): DeviceDef[] {
+export function hotasDevices(hand: Hand, e: HandEvidence, picks: DevicePicks = {}): DeviceDef[] {
   const pick = (list: DeviceDef[]) => {
     const there = list.filter((d) => e.connected.has(d.id))
     const from = there.length ? there : list
@@ -121,9 +146,9 @@ export function hotasDevices(hand: Hand, e: HandEvidence): DeviceDef[] {
   }
   const stick = pick(sticks(hand))
   const throttle = pick(throttles())
-  const usual = hand === 'left' ? LEFT_DEVICES : DEVICES
-  if (usual.includes(stick) && usual.includes(throttle)) return usual
-  return hand === 'left' ? [stick, throttle] : [throttle, stick]
+  const [l, r] = hand === 'left' ? [stick, throttle] : [throttle, stick]
+  const pair = [picked(picks, 'left') ?? l, picked(picks, 'right') ?? r]
+  return [DEVICES, LEFT_DEVICES].find((usual) => usual.every((d, i) => d === pair[i])) ?? pair
 }
 
 /** The player's own pick of rig for each of the three situations. */

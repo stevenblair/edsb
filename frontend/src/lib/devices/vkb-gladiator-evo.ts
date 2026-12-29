@@ -199,6 +199,7 @@ export const vkbGladiatorEvoLeft: DeviceDef = {
   ...vkbGladiatorEvo,
   id: '231D0201',
   name: 'VKB Gladiator NXT EVO (left)',
+  short: 'Left stick', // it can be there beside a right-hand one
   hand: 'left',
   controls: controls.map((c) =>
     c.part === 'grip'
