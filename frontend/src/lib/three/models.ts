@@ -9,6 +9,8 @@ import { buildKeyboardModel } from './keyboard'
 import { canMirror, mirrorModel } from './mirror'
 import { buildMouseModel } from './mouse'
 import { buildPlaceholderModel } from './placeholder'
+import { STECS_VARIANTS } from '../devices/vkb-stecs'
+import { buildStecsModel } from './stecs'
 import { buildStickModel } from './stick'
 import { buildThrottleModel } from './throttle'
 import type { DeviceModel } from './types'
@@ -22,7 +24,7 @@ export interface DeviceWithModel {
 const BUILDERS: Partial<Record<DeviceDef['role'], (def: DeviceDef) => DeviceModel>> = {
   // A stick that stands in the throttle's place is an Omni Throttle: the same stick on VKB's adapter.
   stick: (def) => buildStickModel({ leftHand: def.hand === 'left', omni: def.place === 'throttle' }),
-  throttle: buildThrottleModel,
+  throttle: (def) => (STECS_VARIANTS[def.id] ? buildStecsModel(def) : buildThrottleModel()),
   keyboard: buildKeyboardModel,
   mouse: buildMouseModel,
   gamepad: buildGamepadModel,

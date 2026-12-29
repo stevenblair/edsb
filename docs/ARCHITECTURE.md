@@ -10,6 +10,8 @@ rotatable 3D model of the user's HOTAS. First supported hardware only:
 | Stick, left hand | VKB Gladiator NXT EVO, left | `231D0201` |
 | Stick with SEM module | VKB Gladiator NXT EVO SEM, right (numbering unconfirmed) | `231D0204` |
 | Omni Throttle | VKB Gladiator NXT EVO OT, left / right (numbering unconfirmed) | `231D3201` / `231D3200` |
+| STECS throttle | VKB STECS, Modern grip: Mini / Mini Plus / Standard / Max (numbering unconfirmed) | `231D012B` / `012C` / `012D` / `012E` |
+| STECS throttle | VKB STECS, Space grip, left: Mini / Mini Plus / Standard / Max; right: Mini / Mini Plus / Standard (numbering unconfirmed) | `231D0136` to `0139`; `231D013A` to `013C` |
 
 ## Safety rules for development
 
@@ -232,8 +234,8 @@ and later other games, are meant to be entries there; code asks for the rig in v
   mouse rig mirrors the mouse instead (`DeviceDef.mirror`, `three/mirror.ts`). Automatic picks
   left when only the left-hand stick is plugged in, or the file uses it and not the right-hand one.
 - **Which stick and throttle** (`hotasDevices` in `rigs.ts`, `rig.controllers`): `ALTERNATES`
-  (`devices/index.ts`) are devices that stand in for one of the usual two: the SEM stick, and the
-  Omni Throttle for either hand. In each place the one plugged in is shown, else the one the file
+  (`devices/index.ts`) are devices that stand in for one of the usual two: the SEM stick, the
+  Omni Throttle for either hand, and the STECS throttles. In each place the one plugged in is shown, else the one the file
   uses, else the usual one. An Omni Throttle is a stick by role and model with
   `DeviceDef.place: 'throttle'`, which is what the viewer orders by. `ONE_OF` groups what a player
   has one of, for "not connected" and the browser's chooser. The built-in layouts name the usual two
@@ -243,6 +245,22 @@ and later other games, are meant to be entries there; code asks for the rig in v
   built app that way on a sandbox copy. Its model is the stick's (`buildStickModel({ omni: true })`)
   with VKB's adapter between shaft and grip: `three/stick-parts/omni.ts` holds the measured shape,
   and the grip twists about its seat on the elbow, not about the shaft.
+- **Picked devices** (`DevicePicks`, `devicesForHand`, `handOfPicks` in `rigs.ts`; `rig.picks`,
+  `rig.setDevice`): Settings, Devices names the device in each hand, saved as `leftDevice` and
+  `rightDevice`. A pick wins over the evidence for its side, and says which hand has the stick, so the
+  automatic side follows it. A pick and a fixed Hand that disagree cannot both stand: the newer wins.
+- **STECS** (`devices/vkb-stecs.ts`, `three/stecs.ts`, `three/stecs-parts/`): modular hardware, so one
+  builder makes all eleven definitions and one the models, from `STECS_VARIANTS` (grip, size, hand).
+  Numbers run base, ATEM, grip, STEM. The grips are lofted from cross-sections read off product photos
+  (`Body` in `kit.ts`), with their rubber laid on the same surface (`Body.patch`): grey on the Modern
+  Mini and Mini Plus, red on the rest. The base and the Space grip are mirrored for the right hand, the
+  ATEM and STEM are not. `sprungAxes` marks the Space grip's gimbal. `device=231D0138` shows the rig as
+  if that device were plugged in (any stick or throttle id), `simoperate=stecs` works its lever and
+  START, `siminput=1&simstecs=231D0138` simulates one on a page, `frontend/dev/stecs.html?id=231D0138`
+  is the model on its own, and `scripts/try-stecs.ps1` opens the built app with one.
+- **`DeviceIndex`**: the game's mark for one of several devices with the same id. The app does not model
+  it. It is written back unchanged while the key it is on is unchanged, and dropped with it
+  (`keyExtraAttrs` in `core/serialize.ts`).
 - **Development switches** (honoured on the Vite dev server and on pages served from localhost; the
   hosted site ignores all but `sample` and `liveforce`, see `src/lib/devswitch.ts`): `?rig=kbm|hotas` puts a rig in view for the session, `?hand=left|right|auto` uses that hand for the session (Settings → 3D view → Hand
   is the saved choice); `?simkbm=1`

@@ -2,6 +2,7 @@
 // Plays a scripted loop of realistic activity on both devices, or holds one scripted moment with
 // `&simfreeze=<n>` (for screenshots). `window.__simInput` lets a tester drive it by hand. Snapshots
 // go through exactly the same pipeline as a real backend's.
+import { STECS_VARIANTS } from '../devices/vkb-stecs'
 import { SourceEvents, now } from './emitter'
 import type { InputDeviceInfo, InputSnapshot, InputSource, InputStatus, PovDir } from './types'
 
@@ -58,6 +59,23 @@ export const SIM_OMNI = { left: '231D3201', right: '231D3200' } as const
  */
 export function withOmni(s: Record<string, DevState>, omni: string, other: Record<string, DevState>): Record<string, DevState> {
   return { [SIM_STICK]: s[SIM_STICK], [omni]: other[SIM_STICK] }
+}
+
+/**
+ * The same with a STECS in the throttle's place: its levers go as the throttle's do, and its buttons
+ * and small axes as the other half of the stick's script.
+ */
+export function withStecs(s: Record<string, DevState>, id: string, other: Record<string, DevState>): Record<string, DevState> {
+  const { Joy_RXAxis: r, Joy_RYAxis: l } = s[SIM_THROTTLE].axes
+  const o = other[SIM_STICK]
+  const { Joy_XAxis: x, Joy_YAxis: y, Joy_RXAxis: rx, Joy_RYAxis: ry } = o.axes
+  const axes =
+    STECS_VARIANTS[id].grip === 'space'
+      ? { Joy_XAxis: x, Joy_YAxis: y, Joy_ZAxis: r, Joy_RXAxis: rx, Joy_RYAxis: ry }
+      : { Joy_XAxis: r, Joy_YAxis: l, Joy_ZAxis: 0, Joy_RXAxis: rx, Joy_RYAxis: ry }
+  // The mode knob sits in its first position.
+  const buttons = new Set([...o.buttons].filter((n) => n < 3 || n > 7).concat(3))
+  return { [SIM_STICK]: s[SIM_STICK], [id]: { buttons, axes, pov: [] } }
 }
 
 export const LOOP_MS = 22000
@@ -258,7 +276,7 @@ export class SimSource extends SourceEvents implements InputSource {
 
   constructor(
     private freeze: number | null = null,
-    /** An Omni Throttle's id: simulated in place of the throttle. */
+    /** An Omni Throttle's or a STECS's id: simulated in place of the throttle. */
     private omni: string | null = null,
   ) {
     super()
@@ -266,7 +284,8 @@ export class SimSource extends SourceEvents implements InputSource {
   }
 
   private dress(s: Record<string, DevState>, other: Record<string, DevState>): Record<string, DevState> {
-    return this.omni ? withOmni(s, this.omni, other) : s
+    if (!this.omni) return s
+    return (STECS_VARIANTS[this.omni] ? withStecs : withOmni)(s, this.omni, other)
   }
 
   private info(): InputDeviceInfo[] {
@@ -274,12 +293,12 @@ export class SimSource extends SourceEvents implements InputSource {
       .filter((d) => !this.wanted.length || this.wanted.includes(d))
       .map((device) => ({
         device,
-        name: device === SIM_STICK ? 'Simulated VKB Gladiator EVO' : this.omni ? 'Simulated VKB Omni Throttle' : 'Simulated WinWing Orion 2 throttle',
+        name: device === SIM_STICK ? 'Simulated VKB Gladiator EVO' : this.omni ? `Simulated VKB ${STECS_VARIANTS[this.omni] ? 'STECS' : 'Omni Throttle'}` : 'Simulated WinWing Orion 2 throttle',
         connected: this.running,
         buttons: 128,
         axes: Object.keys(this.state[device].axes),
         // Like the real throttle, whose descriptor has no hat switch.
-        hasPov: device !== SIM_THROTTLE,
+        hasPov: device !== SIM_THROTTLE && !STECS_VARIANTS[device],
       }))
   }
 

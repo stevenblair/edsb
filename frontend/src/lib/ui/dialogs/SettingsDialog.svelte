@@ -6,6 +6,7 @@
   import { app, type ButtonMapStatus } from '../../app/store.svelte'
   import { describeKey } from '../../core/keys'
   import { SHIP_KINDS } from '../../three/ship'
+  import { devicesForHand } from '../../devices/rigs'
   import type { DeviceDef } from '../../devices/types'
   import { plural } from '../panels-util/format'
   import { ICON } from '../panels-util/icons'
@@ -117,8 +118,28 @@
 
   {#if app.settingsTab === 'devices'}
     <div class="panel" id="set-panel-devices" role="tabpanel" aria-labelledby="set-tab-devices">
+      <section aria-labelledby="set-hands">
+        <h3 id="set-hands">In your hands</h3>
+        <p class="muted p">Automatic goes by what is plugged in and what your bindings use. Pick a device to show it instead, plugged in or not.</p>
+        {#each [['left', 'Left hand'], ['right', 'Right hand']] as const as [side, label] (side)}
+          <div class="vrow">
+            <label class="side" for="set-{side}-device">{label}</label>
+            <select id="set-{side}-device" value={app.rig.picks[side] ?? ''} onchange={(e) => app.rig.setDevice(side, e.currentTarget.value || null)}>
+              <option value="">Automatic ({app.rig.detected(side).name})</option>
+              {#each [['Sticks', false], ['Throttles', true]] as const as [group, throttle] (group)}
+                <optgroup label={group}>
+                  {#each devicesForHand(side).filter((d) => (d.role === 'throttle' || d.place === 'throttle') === throttle) as d (d.id)}
+                    <option value={d.id}>{d.name}{app.rig.plugged(d.id) ? ' (plugged in)' : ''}</option>
+                  {/each}
+                </optgroup>
+              {/each}
+            </select>
+          </div>
+        {/each}
+      </section>
+
       <section aria-labelledby="set-devices">
-        <h3 id="set-devices">Devices</h3>
+        <h3 id="set-devices">In view</h3>
         <ul class="devs">
           {#each app.devices as d (d.id)}
             <li>
@@ -215,7 +236,7 @@
         <div class="vrow" role="radiogroup" aria-labelledby="set-hand">
           <span class="what">
             <span id="set-hand">Hand</span>
-            <span class="faint optnote">Automatic follows the stick that is plugged in or used in your bindings.</span>
+            <span class="faint optnote">Automatic follows the stick that is plugged in or used in your bindings. Which device is in each hand is under Devices.</span>
           </span>
           <span class="seg">
             {#each [['auto', 'Automatic'], ['right', 'Right'], ['left', 'Left']] as const as [id, label] (id)}
@@ -490,6 +511,24 @@
   .optnote {
     display: block;
     font-size: var(--fs-sm);
+  }
+  .vrow + .vrow {
+    margin-top: 8px;
+  }
+  .side {
+    flex: 1 0 80px;
+  }
+  .vrow select {
+    flex: 0 1 460px;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line-strong);
+    background: var(--bg-raised);
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--fs-md);
   }
   .seg {
     flex: none;

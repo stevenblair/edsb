@@ -22,8 +22,13 @@ import (
 	"ed-hotas/internal/hidinput"
 )
 
-// The sticks (right, left, right with SEM), the Omni Throttles (left, right) and the throttle.
-var defaultIDs = []string{"231D0200", "231D0201", "231D0204", "231D3201", "231D3200", "4098BD64"}
+// The sticks (right, left, right with SEM), the Omni Throttles (left, right), the WinWing throttle,
+// and the VKB STECS throttles (Modern, then Space left and right).
+var defaultIDs = []string{
+	"231D0200", "231D0201", "231D0204", "231D3201", "231D3200", "4098BD64",
+	"231D012B", "231D012C", "231D012D", "231D012E",
+	"231D0136", "231D0137", "231D0138", "231D0139", "231D013A", "231D013B", "231D013C",
+}
 
 func main() {
 	all := flag.Bool("all-joysticks", false, "accept any joystick-class device, not just the given VID/PIDs")

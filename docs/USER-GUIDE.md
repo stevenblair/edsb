@@ -108,6 +108,11 @@ Everything the app does, in more detail than the README. For building and contri
   opens too, for as long as you hold it (moving an axis keeps it to one line). **View** has the
   camera positions, zoom to fit and **Save as image** (a reference card with every callout in
   full); **Labels** chooses which controls get callouts.
+- Choosing your devices: **Settings → Devices → In your hands**, or **Choose your devices…** in the
+  HOTAS menu above the 3D view. Each hand is on Automatic, which goes by what is plugged in and what
+  your bindings use. Pick a stick or a throttle to show it instead, plugged in or not; the choice is
+  remembered. A pick for one hand also settles the other: with a throttle in your right hand,
+  Automatic shows the left-hand stick. You can have a stick in each hand.
 - Left-handed: **Settings → 3D view → Hand** (Automatic, Right, Left). Left shows the left-hand
   VKB stick on the left and the throttle on the right, and the mouse on the left of the keyboard as
   its mirror image. Automatic picks left when only the left-hand stick is plugged in, or when it is
@@ -116,6 +121,9 @@ Everything the app does, in more detail than the README. For building and contri
   the stick, when it is plugged in, or when nothing is and your bindings use it. With two throttles
   plugged in, the one your bindings use is shown. The built-in layouts are written for the WinWing
   throttle: they leave the Omni Throttle's bindings alone, and the list says so before you take one.
+- VKB STECS (the Modern grip, and the Space grip for the left or right hand, in the Mini, Mini Plus,
+  Standard, and Max sizes): shown in the throttle's place in the same way, with the panels your size
+  has. The built-in layouts leave its bindings alone too.
 
 Bindings on a device the app has no model of are shown and preserved, not edited.
 
@@ -166,6 +174,15 @@ may read. Add `?liveforce=gamepad` to try the Gamepad API fallback other browser
   and are marked as unconfirmed; **Help → Check hardware** shows what yours sends. The
   shape of the Omni Throttle's adapter was measured from VKB's product photos; the SEM module's
   switches are not shown; and the light settings do not reach either device.
+- The STECS throttles were added the same way, without a unit to test on. Their numbering follows the
+  button maps other owners have published, for VKB's factory profile. On the Modern grip the
+  sources disagree about which lever is X and which is Y, and about the hats' numbers, which move when
+  their modules are swapped, so check yours with **Help → Check hardware**. A right-hand Space Max
+  is not recognised yet, because its USB id is not known.
+- If VKB's software is set to split a STECS into several virtual controllers, the game sees two or
+  more devices with the same id, and tells them apart by a number this app does not show or set. Such
+  bindings are kept as they are until you change them, but live input and new bindings only suit the
+  first of them. Turn the split off in VKB's software if you can.
 - Live input on the website without WebHID falls back to the browser Gamepad API, which reports
   at most about 32 buttons per device and no hat directions, so most of the throttle's higher
   buttons will not register there. The desktop app and Chrome/Edge read every button.

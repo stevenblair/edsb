@@ -5,6 +5,7 @@
 import { app } from '../../app/store.svelte'
 import { keyId } from '../../core/keys'
 import { deviceById } from '../../devices'
+import { STECS_VARIANTS } from '../../devices/vkb-stecs'
 import { ManualDrag, type ManualOut, type ScreenDir } from '../../input/manual'
 import { canMirror } from '../../three/mirror'
 import { devParams, diag } from '../../input/desktop'
@@ -192,11 +193,12 @@ function finish(): void {
  * `simoperate=lever` pushes the right throttle lever half way forward, then back into reverse (the
  * left follows while locked); `simoperate=switch` clicks LDG GEAR (it flips), clicks it again (it
  * flips back), drags FLAP two steps the way its lever goes to AUTO on screen, and drags the Slider
- * the way its fin goes towards + on screen. Each takes the view's directions as a real press does.
+ * the way its fin goes towards + on screen; `simoperate=stecs` pushes the lever of the STECS in view
+ * forward and presses its START. Each takes the view's directions as a real press does.
  */
 export async function startOperateDemo(): Promise<void> {
   const mode = (await devParams()).get('simoperate')
-  if (mode !== '1' && mode !== 'knob' && mode !== 'lever' && mode !== 'switch' && mode !== 'omni') return
+  if (mode !== '1' && mode !== 'knob' && mode !== 'lever' && mode !== 'switch' && mode !== 'omni' && mode !== 'stecs') return
   await wait(2500)
   if (mode === 'switch') {
     const keys = (re: RegExp) => [...(app.input.poses['4098BD64']?.keys ?? [])].filter((k) => re.test(k)).join(',') || 'none'
@@ -257,6 +259,28 @@ export async function startOperateDemo(): Promise<void> {
     await wait(300)
     const keys = [...(app.input.poses['4098BD64']?.keys ?? [])].filter((k) => /^Joy_(1|2|112|113)$/.test(k))
     diag(`simoperate: right lever pulled back into reverse: keys ${keys.join(',')}`)
+    return
+  }
+  if (mode === 'stecs') {
+    // The STECS in view (`device=231D0138`): its lever pushed forward and left there, then START clicked.
+    const def = app.devices.find((d) => STECS_VARIANTS[d.id])
+    if (!def) return diag('simoperate: no STECS in view')
+    const lever = def.controls.find((c) => c.kind === 'lever')!
+    const sel = { deviceId: def.id, controlId: lever.id }
+    actuate(sel, 'down', 0, 0)
+    for (let k = 1; k <= 5; k++) {
+      await wait(60)
+      actuate(sel, 'move', 0, -k * 9)
+    }
+    actuate(sel, 'up', 0, 0)
+    await wait(300)
+    const axes = app.input.poses[def.id]?.axes ?? {}
+    diag(`simoperate: ${def.name}: ${lever.name} pushed forward: ${JSON.stringify(axes)}`)
+    const start = { deviceId: def.id, controlId: 'start' }
+    actuate(start, 'down', 0, 0)
+    await wait(200)
+    diag(`simoperate: START held: keys ${[...(app.input.poses[def.id]?.keys ?? [])].join(',')}`)
+    actuate(start, 'up', 0, 0)
     return
   }
   if (mode === 'knob') {

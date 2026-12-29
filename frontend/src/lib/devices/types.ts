@@ -69,9 +69,10 @@ export interface DeviceDef {
   dense?: boolean
   /**
    * The device is made for the left hand (a left-hand stick grip). Its model mirrors what differs
-   * between the hands; see three/models.ts. Absent = right hand, or the same for both.
+   * between the hands; see three/models.ts. Absent = right hand, or the same for both. A throttle
+   * made for one hand says which, either way: with no stick to go by, it is held in the other.
    */
-  hand?: 'left'
+  hand?: 'left' | 'right'
   /**
    * Where it stands on the desk when that is not where its role says: an Omni Throttle is a stick
    * by its controls and its model, and stands in the throttle's place. The 3D view goes by this.
@@ -97,6 +98,11 @@ export interface DeviceDef {
    * logged, or flagged as unknown. Key -> what it means.
    */
   stateKeys?: Record<string, string>
+  /**
+   * Axes that spring back to the centre when let go, beside those that always do (a stick's own, a
+   * ministick's): the STECS Space grip on its post. Operating them on the model lets go the same way.
+   */
+  sprungAxes?: readonly string[]
   /**
    * Two levers that can be locked together on the hardware (control ids), so they move as one.
    * Operated on the model with the right mouse button, they move together while the app's

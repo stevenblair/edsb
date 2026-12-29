@@ -164,3 +164,39 @@ describe('renderBinds', () => {
     expect(parseBinds(renderBinds(d))).toEqual(d)
   })
 })
+
+/** The game's own mark for one of several devices with the same id (a stick split into virtual controllers). */
+describe('DeviceIndex', () => {
+  const x = [
+    '<Root PresetName="T" MajorVersion="4" MinorVersion="2">',
+    '\t<PrimaryFire>',
+    '\t\t<Primary Device="231D0138" DeviceIndex="1" Key="Joy_3" />',
+    '\t\t<Secondary Device="231D0138" DeviceIndex="1" Key="Joy_4">',
+    '\t\t\t<Modifier Device="231D0138" Key="Joy_9" />',
+    '\t\t</Secondary>',
+    '\t</PrimaryFire>',
+    '\t<YawAxisRaw>',
+    '\t\t<Binding Device="231D0138" DeviceIndex="1" Key="Joy_XAxis" />',
+    '\t\t<Inverted Value="0" />',
+    '\t\t<Deadzone Value="0.00000000" />',
+    '\t</YawAxisRaw>',
+    '</Root>',
+  ].join('\r\n')
+  const d = parseBinds(x)
+  const lines = (doc: BindingsDoc) => serializeBinds(doc, x).split('\r\n').map((l) => l.trim())
+
+  it('stays while the key does', () => {
+    expect(serializeBinds(d, x)).toBe(x)
+    const other = lines(setAxisOptions(assignButton(d, 'PrimaryFire', 'secondary', null), 'YawAxisRaw', { inverted: true }))
+    expect(other.find((l) => l.startsWith('<Primary '))).toMatch(/DeviceIndex="1"/)
+    expect(other.find((l) => l.startsWith('<Binding '))).toMatch(/DeviceIndex="1"/)
+  })
+
+  it('goes when the key is another one, or cleared', () => {
+    let doc = assignButton(d, 'PrimaryFire', 'primary', { device: '231D0200', key: 'Joy_1', modifiers: [] })
+    doc = assignButton(doc, 'PrimaryFire', 'secondary', { device: '231D0138', key: 'Joy_5', modifiers: [{ device: '231D0138', key: 'Joy_9' }] })
+    doc = assignAxis(doc, 'YawAxisRaw', { device: '231D0200', key: 'Joy_XAxis' })
+    expect(serializeBinds(doc, x)).not.toMatch(/DeviceIndex/)
+    expect(serializeBinds(assignAxis(assignButton(assignButton(d, 'PrimaryFire', 'primary', null), 'PrimaryFire', 'secondary', null), 'YawAxisRaw', null), x)).not.toMatch(/DeviceIndex/)
+  })
+})

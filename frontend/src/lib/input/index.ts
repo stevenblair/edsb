@@ -10,6 +10,7 @@ import { DesktopSource, inDesktopApp } from './desktop'
 import { SourceEvents } from './emitter'
 import { pageHash, pageSwitches } from '../devswitch'
 import { GamepadSource, gamepadAvailable } from './gamepad'
+import { STECS_VARIANTS } from '../devices/vkb-stecs'
 import { SIM_OMNI, SimSource } from './sim'
 import type { InputBackendKind, InputSource, InputStatus } from './types'
 import { WebHidSource, webHidAvailable } from './webhid'
@@ -77,9 +78,12 @@ export function simFreeze(search: string): number | null {
   return Number.isInteger(n) && n >= 0 ? n : null
 }
 
-/** `&simomni=left|right`: an Omni Throttle in the simulated throttle's place. */
+/** `&simomni=left|right` or `&simstecs=<id>`: an Omni Throttle or a STECS in the simulated throttle's place. */
 export function simOmni(search: string): string | null {
-  const v = new URLSearchParams(search).get('simomni')
+  const p = new URLSearchParams(search)
+  const stecs = p.get('simstecs')?.toUpperCase()
+  if (stecs && STECS_VARIANTS[stecs]) return stecs
+  const v = p.get('simomni')
   return v === 'left' || v === 'right' ? SIM_OMNI[v] : null
 }
 

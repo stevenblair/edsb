@@ -6,7 +6,10 @@ driver; see [the user guide](USER-GUIDE.md#device-lights-where-the-commands-come
 Controller report format: SDL's `SDL_hidapi_steam_triton.c` (zlib licence).
 
 Button numbering for the throttle and stick layouts: the Joystick Diagrams templates
-(github.com/Rexeh/joystick-diagrams). Action names and grouping: cross-checked against EDRefCard
+(github.com/Rexeh/joystick-diagrams). For the VKB STECS throttles: the button maps of EDCD's
+EliteCustomButtonNames (github.com/EDCD/EliteCustomButtonNames, MIT) and, for the Modern Mini, the
+joystick files of MobiFlight (mobiflight.com). STECS geometry: VKB's dimension sheets and product
+photos (vkbcontrollers.com, flightsimcontrols.com). Action names and grouping: cross-checked against EDRefCard
 (github.com/richardbuckle/EDRefCard), whose copy of the game's preset files is also where the
 controller presets come from. Xbox 360 controller geometry: Xbox360_gamepad.svg and photos of the
 black controller on Wikimedia Commons (public domain), gamepadviewer.com and SDL's

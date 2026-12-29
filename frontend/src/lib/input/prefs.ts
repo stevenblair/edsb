@@ -17,6 +17,9 @@ export interface LivePrefs {
   controllerSeen?: boolean
   /** The player's hand (Settings). */
   hand?: 'right' | 'left' | 'auto'
+  /** The device the player says is in each hand (its ED id); empty or absent: worked out (Settings, Devices). */
+  leftDevice?: string
+  rightDevice?: string
 }
 
 export function readPrefs(): LivePrefs & Record<string, unknown> {
